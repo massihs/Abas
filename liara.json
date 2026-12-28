@@ -1,0 +1,12 @@
+{
+  "port": 4000,
+  "build": {
+    "location": "germany",
+    "dockerfile": "./Dockerfile",
+    "args": [
+      "BASE_PATH=/abas",
+      "DEMO_MODE=1",
+      "TRUST_PROXY=1"
+    ]
+  }
+}

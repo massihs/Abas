@@ -26,7 +26,7 @@ export function Patients() {
         if (!list.length) return <Empty title={all.length ? 'کسی با این مشخصات پیدا نشد' : 'هنوز مراجعی ندارید'} text={all.length ? undefined : 'مراجعان می‌توانند خودشان شما را انتخاب کنند، یا از همین‌جا اضافه‌شان کنید.'} />;
         return <section className="card scroll-x" style={{ paddingBlock: 8 }}><table style={{ minWidth: 760 }}><thead><tr><th>مراجع</th><th>آخرین حال</th><th>روند دو هفته</th><th>انجام تمرین</th><th>جلسه‌ی بعد</th><th>وضعیت</th></tr></thead>
           <tbody>{list.map((p) => <tr key={p.id} className="link" onClick={() => void go(`/patients/${p.id}`)}>
-            <td><a className="row" href={`/patients/${p.id}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); void go(`/patients/${p.id}`); }}><Avatar name={p.name} /><span><b>{p.name}</b><span className="small faint" style={{ display: 'block' }}>{p.focus.join('، ')}</span></span></a></td>
+            <td><a className="row" href={`${import.meta.env.BASE_URL}patients/${p.id}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); void go(`/patients/${p.id}`); }}><Avatar name={p.name} /><span><b>{p.name}</b><span className="small faint" style={{ display: 'block' }}>{p.focus.join('، ')}</span></span></a></td>
             <td>{p.lastMood ? <span className="row" style={{ gap: 6 }}><Weather level={p.lastMood.mood} size={28} /><span className="small">{fmtRelativeDay(p.lastMood.day)}</span></span> : <span className="faint">–</span>}</td>
             <td><MoodStrip values={p.moodTrend} /></td><td>{p.adherence === null ? <span className="faint">–</span> : fmtPercent(p.adherence)}</td>
             <td className="small">{p.nextAppointment ? fmtRelativeDay(dayOf(p.nextAppointment)) : <span className="faint">ندارد</span>}</td>

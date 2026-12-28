@@ -17,6 +17,6 @@ window.addEventListener('mindset:signed-out', () => setSession(client, null));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={client}><BrowserRouter><ToastProvider><App /></ToastProvider></BrowserRouter></QueryClientProvider>
+    <QueryClientProvider client={client}><BrowserRouter basename={import.meta.env.BASE_URL}><ToastProvider><App /></ToastProvider></BrowserRouter></QueryClientProvider>
   </StrictMode>,
 );

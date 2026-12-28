@@ -2,7 +2,7 @@ import { fa, fmtDate, dayOf, fmtDuration, type Podcast, PODCAST_TOPICS, type Pod
 import { Check, FileText, Headphones, Pause, Pencil, Play, Plus, RotateCcw, RotateCw, Trash2 } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { api } from '../lib/api.ts';
+import { API, api } from '../lib/api.ts';
 import { useAct, useApi, useTitle, useUser } from '../lib/hooks.tsx';
 import { PodcastCover, topicView } from '../ui/covers.tsx';
 import { Hero } from '../ui/hero.tsx';
@@ -105,7 +105,7 @@ function AudioPlayer({ p, onPlay }: { p: Podcast; onPlay?: () => void }) {
   return (
     <>
     <section className="listen stack" aria-label="پخش‌کننده‌ی پادکست">
-      <audio ref={audio} src={`/api/v1/podcasts/${p.id}/audio`} preload="metadata" onLoadedMetadata={(e) => { if (Number.isFinite(e.currentTarget.duration)) setLength(e.currentTarget.duration); if (at > 0) e.currentTarget.currentTime = at; }} onError={() => setFailed(true)}
+      <audio ref={audio} src={`${API}/podcasts/${p.id}/audio`} preload="metadata" onLoadedMetadata={(e) => { if (Number.isFinite(e.currentTarget.duration)) setLength(e.currentTarget.duration); if (at > 0) e.currentTarget.currentTime = at; }} onError={() => setFailed(true)}
         onTimeUpdate={(e) => { setAt(e.currentTarget.currentTime); if (e.currentTarget.currentTime - saved.current > 15) save(); }} onPlay={() => setPlaying(true)} onPause={() => { setPlaying(false); save(); }} onEnded={() => save(true)} />
       <input type="range" aria-label="جای پخش" min={0} max={Math.max(1, Math.floor(length))} value={Math.floor(at)} aria-valuetext={fmtDuration(at)} onChange={(e) => seek(Number(e.target.value))} />
       <div className="row between small muted"><span>{fmtDuration(at)}</span><span>{fmtDuration(length)}</span></div>

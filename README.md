@@ -59,6 +59,12 @@ For showing the app with fictional people, never for real patients.
 
 `render.yaml` sets the rest. The free service sleeps when unused, so the first visit is slow. Uploaded podcasts are lost when it sleeps; the samples come back. Sample dates are fixed when the database is first filled: use a new, empty database to refresh them.
 
+## In a folder of an existing site
+
+Set `BASE_PATH=/abas` for both `npm run build` and `npm start`. The site's web server must pass `/abas/` on to the app.
+
+`liara.json` does this for the demo at nenagroup.ir/abas: a Docker app named `nena-mindset`, with 1 GB of memory, in the same private network as the site. The site's own `liara_nginx.conf` forwards the folder. The demo's data starts afresh at each restart.
+
 ## Confidentiality
 
 - A therapist can open a patient's file only while that patient grants access. Patients can withdraw it in settings. Anyone else gets "not found". Access is logged.

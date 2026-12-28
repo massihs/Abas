@@ -1,3 +1,6 @@
+/** The API sits next to the app, also when both live in a folder such as /abas. */
+export const API = `${import.meta.env.BASE_URL}api/v1`;
+
 export class ApiFailure extends Error {
   code: string;
   status: number;
@@ -10,7 +13,7 @@ export class ApiFailure extends Error {
 async function send<T>(method: string, path: string, body?: unknown, file?: File): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api/v1${path}`, {
+    res = await fetch(`${API}${path}`, {
       method, headers: { 'x-mindset-client': 'web', ...(file ? { 'content-type': 'application/octet-stream' } : body === undefined ? {} : { 'content-type': 'application/json' }) },
       body: file ?? (body === undefined ? undefined : JSON.stringify(body)),
     });

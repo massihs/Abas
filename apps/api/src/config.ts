@@ -17,7 +17,8 @@ function loadDataKey(): Buffer {
     if (key.length !== 32) throw new Error('DATA_KEY must be 32 bytes, base64 encoded.');
     return key;
   }
-  if (production) throw new Error('DATA_KEY is required in production. Generate one with: openssl rand -base64 32');
+  // A throwaway demo keeps its key beside its embedded data: both live and die together.
+  if (production && (env.DEMO_MODE !== '1' || env.DATABASE_URL)) throw new Error('DATA_KEY is required in production. Generate one with: openssl rand -base64 32');
   const file = resolve(dataDir, 'dev.key');
   if (!existsSync(file)) {
     mkdirSync(dataDir, { recursive: true });
@@ -34,6 +35,8 @@ export const config = {
   databaseDir: resolve(dataDir, 'pg'),
   mediaDir: resolve(dataDir, 'media'),
   dataKey: loadDataKey(),
+  /** Folder of an existing site the app lives in, such as /abas. Empty at the root of a domain. */
+  basePath: (env.BASE_PATH ?? '').replace(/^\/*(.*?)\/*$/, (_, p: string) => (p ? `/${p}` : '')),
   /** Seeds sample people and shows one-tap sign-in. Never on by default in production. */
   demo: env.DEMO_MODE ? env.DEMO_MODE === '1' : !production,
   /** Set when a trusted reverse proxy sits in front, so rate limits see the real client address. */

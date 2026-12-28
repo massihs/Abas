@@ -14,7 +14,7 @@ declare module 'fastify' {
 const COOKIE = 'mindset_session';
 const LIFETIME_DAYS = { web: 14, mobile: 90 } as const;
 const cookieOptions = {
-  path: '/', httpOnly: true, sameSite: 'strict' as const, secure: config.production && !config.insecureCookies,
+  path: config.basePath || '/', httpOnly: true, sameSite: 'strict' as const, secure: config.production && !config.insecureCookies,
 };
 
 export async function startSession(db: Db, reply: FastifyReply, userId: string, client: 'web' | 'mobile'): Promise<string | undefined> {

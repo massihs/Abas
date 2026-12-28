@@ -13,8 +13,16 @@ import { patientRoutes } from './modules/patient.ts';
 import { podcastRoutes } from './modules/podcasts.ts';
 import { therapistRoutes } from './modules/therapist.ts';
 
+/** Works whether or not the web server in front already removed the folder from the address. */
+const withoutBase = (url: string) => {
+  const base = config.basePath;
+  if (!base || !url.startsWith(base)) return url;
+  const rest = url.slice(base.length);
+  return rest === '' || rest.startsWith('?') ? `/${rest}` : rest.startsWith('/') ? rest : url;
+};
+
 export async function buildApp(db: Db, opts: { log?: boolean; rateLimit?: number; mediaDir?: string } = {}): Promise<FastifyInstance> {
-  const app = Fastify({ logger: opts.log ? { level: 'warn' } : false, trustProxy: config.trustProxy, bodyLimit: 256 * 1024 });
+  const app = Fastify({ logger: opts.log ? { level: 'warn' } : false, trustProxy: config.trustProxy, rewriteUrl: (req) => withoutBase(req.url!), bodyLimit: 256 * 1024 });
   app.decorate('db', db);
   app.decorate('mediaDir', opts.mediaDir ?? config.mediaDir);
   app.decorateRequest('user', null as any);
@@ -27,7 +35,8 @@ export async function buildApp(db: Db, opts: { log?: boolean; rateLimit?: number
         upgradeInsecureRequests: config.production && !config.insecureCookies ? [] : null,
       },
     },
-    hsts: config.production && !config.insecureCookies,
+    // In a folder of someone else's site, HTTPS rules for the whole domain are not ours to set.
+    hsts: config.production && !config.insecureCookies && !config.basePath,
   });
   await app.register(cookie);
   // Many people can share one address (clinics, mobile carriers), so pages and assets don't count.
