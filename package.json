@@ -1,0 +1,26 @@
+{
+  "name": "mindset",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm run dev -w @mindset/api\" \"npm run dev -w @mindset/web\"",
+    "build": "npm run build -w @mindset/web",
+    "start": "npm run start -w @mindset/api",
+    "seed": "npm run seed -w @mindset/api",
+    "create-lead": "npm run create-lead -w @mindset/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test -w @mindset/api"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,1 @@
+{"name":"@mindset/shared","version":"0.1.0","private":true,"type":"module","exports":{".":"./src/index.ts"},"scripts":{"typecheck":"tsc --noEmit"},"dependencies":{"@types/jalaali-js":"^1.2.0","jalaali-js":"^2.0.1"}}

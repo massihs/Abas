@@ -1,0 +1,3 @@
+{ "compilerOptions": { "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "noEmit": true,
+  "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "skipLibCheck": true,
+  "noFallthroughCasesInSwitch": true, "resolveJsonModule": true } }
