@@ -5,6 +5,8 @@ import { useSearchParams } from 'react-router';
 import { api } from '../lib/api.ts';
 import { useAct, useApi, useTitle } from '../lib/hooks.tsx';
 import { Confirm, cx, Empty, Field, Load, Modal, Switch } from '../ui/kit.tsx';
+import { MoodTile } from '../ui/art.tsx';
+import { Hero } from '../ui/hero.tsx';
 import { Weather } from '../ui/weather.tsx';
 
 export function Journal() {
@@ -20,15 +22,15 @@ export function Journal() {
   const close = () => { setEditing(null); setStartWith(''); if (params.has('new')) setParams({}, { replace: true }); };
   return (
     <div className="page">
-      <div className="page-head"><div><h1>دفترچه</h1><p>جای امنی برای فکرها. نوشته‌ها رمزنگاری می‌شوند و فقط خودتان آن‌ها را می‌بینید، مگر اینکه بخواهید با درمانگر در میان بگذارید.</p></div><button className="btn primary" onClick={() => setEditing('new')}><Plus size={18} />نوشته‌ی تازه</button></div>
-      <section className="card row wrap" style={{ background: 'var(--saffron-soft)', borderColor: 'transparent' }}><h3 className="grow" style={{ minWidth: 230 }}>{JOURNAL_PROMPTS[prompt]}</h3><button className="btn sm" onClick={() => setPrompt((prompt + 1) % JOURNAL_PROMPTS.length)}><Shuffle size={16} />پرسش دیگر</button><button className="btn primary sm" onClick={() => { setStartWith(JOURNAL_PROMPTS[prompt]!); setEditing('new'); }}>درباره‌اش بنویسید</button></section>
+      <Hero view={{ hour: 'night', fx: ['stars', 'moon', 'kiosk', 'pool'], seed: 16 }} title="دفترچه" text="جای امنی برای فکرها. نوشته‌ها رمزنگاری می‌شوند و فقط خودتان آن‌ها را می‌بینید، مگر اینکه بخواهید با درمانگر در میان بگذارید."><button className="btn gold" onClick={() => setEditing('new')}><Plus size={18} />نوشته‌ی تازه</button></Hero>
+      <section className="prompt"><h2>{JOURNAL_PROMPTS[prompt]}</h2><div className="row wrap"><button className="btn sm" onClick={() => setPrompt((prompt + 1) % JOURNAL_PROMPTS.length)}><Shuffle size={16} />پرسش دیگر</button><button className="btn primary" onClick={() => { setStartWith(JOURNAL_PROMPTS[prompt]!); setEditing('new'); }}>درباره‌اش بنویسید</button></div></section>
       <Load q={q}>{(all) => {
         const list = all.filter((e) => !search || `${e.title} ${e.body}`.includes(search));
         return (
           <>
-            {all.length > 3 && <label className="row input" style={{ maxWidth: 360 }}><Search size={18} className="faint" /><span className="sr">جست‌وجو در نوشته‌ها</span><input style={{ border: 0, background: 'none', outline: 0, width: '100%' }} placeholder="جست‌وجو در نوشته‌ها" value={search} onChange={(e) => setSearch(e.target.value)} /></label>}
+            {all.length > 3 && <label className="row input" style={{ maxWidth: 360, background: 'var(--surface)' }}><Search size={18} className="faint" /><span className="sr">جست‌وجو در نوشته‌ها</span><input style={{ border: 0, background: 'none', outline: 0, width: '100%' }} placeholder="جست‌وجو در نوشته‌ها" value={search} onChange={(e) => setSearch(e.target.value)} /></label>}
             {list.length === 0 ? <Empty icon={<NotebookPen size={32} />} title={search ? 'چیزی پیدا نشد' : 'اولین صفحه خالی است'} text={search ? undefined : 'یک خط هم کافی است.'} /> : list.map((e) => (
-              <article key={e.id} className="card"><header><div className="row"><span aria-hidden="true">{e.mood ? <Weather level={e.mood} size={38} /> : <NotebookPen size={22} className="faint" />}</span><div>{e.title && <h3>{e.title}</h3>}<span className="small faint">{fmtRelativeDay(dayOf(e.createdAt))}، ساعت {fmtTime(e.createdAt)}</span></div></div><div className="row" style={{ gap: 0 }}><span className={cx('chip', e.shared && 'teal')}>{e.shared ? <><UsersRound size={14} />با درمانگر</> : <><Lock size={14} />خصوصی</>}</span><button className="icon-btn" aria-label="ویرایش" onClick={() => setEditing(e)}><Pencil size={17} /></button><button className="icon-btn" aria-label="حذف" onClick={() => setRemoving(e)}><Trash2 size={17} /></button></div></header><p className="pre" style={{ maxWidth: '72ch' }}>{e.body}</p></article>
+              <article key={e.id} className="leaf"><div className="when">{e.mood && <span className="seal"><MoodTile level={e.mood} /></span>}<span>{fmtRelativeDay(dayOf(e.createdAt))}<br /> {fmtTime(e.createdAt)}</span></div><div className="card"><header><h3 className="grow">{e.title}</h3><div className="row" style={{ gap: 0 }}><span className={cx('chip', e.shared && 'teal')}>{e.shared ? <><UsersRound size={14} />با درمانگر</> : <><Lock size={14} />خصوصی</>}</span><button className="icon-btn" aria-label="ویرایش" onClick={() => setEditing(e)}><Pencil size={17} /></button><button className="icon-btn" aria-label="حذف" onClick={() => setRemoving(e)}><Trash2 size={17} /></button></div></header><p className="pre" style={{ maxWidth: '66ch', fontSize: 16, lineHeight: 2.15 }}>{e.body}</p></div></article>
             ))}
           </>
         );

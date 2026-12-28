@@ -5,7 +5,7 @@ import { seedDemo } from './db/seed.ts';
 import { sendReminders } from './jobs/reminders.ts';
 
 const db = await openDatabase({ url: config.databaseUrl, dir: config.databaseDir });
-if (config.demo && (await seedDemo(db))) console.log('Demo data created.');
+if (config.demo && (await seedDemo(db, config.mediaDir))) console.log('Demo data created.');
 
 const app = await buildApp(db, { log: true });
 await app.listen({ port: config.port, host: config.host });

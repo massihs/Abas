@@ -62,7 +62,7 @@ export const ATTENTION_LABELS: Record<AttentionReason, string> = {
   low_mood: 'خلق پایین در چند ثبت اخیر', high_anxiety: 'اضطراب بالا در چند ثبت اخیر', silent: 'چند روز بدون ثبت حال', low_adherence: 'انجام کمتر تمرین‌ها',
 };
 export interface PatientRow {
-  id: string; name: string; phone: string; focus: string[]; since: Day; lastMood: { day: Day; mood: number } | null; moodTrend: number[];
+  id: string; name: string; phone: string; focus: string[]; since: Day; lastMood: { day: Day; mood: number } | null; /** The last 14 days, oldest first. */ moodTrend: (number | null)[];
   adherence: number | null; nextAppointment: string | null; attention: AttentionReason[];
 }
 export interface ClinicalNote { id: string; kind: 'session' | 'observation' | 'plan'; body: string; createdAt: string; updatedAt: string }

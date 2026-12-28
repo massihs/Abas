@@ -62,7 +62,7 @@ Serve it over HTTPS, since session cookies are HTTPS-only. Behind a proxy, set `
 
 - No SMS provider is connected. Phone numbers are not verified, reminders appear inside the app only, and a forgotten password is reset by the therapist.
 - Online sessions open the therapist's own meeting link. There is no built-in video.
-- Podcast samples are text only until recordings are uploaded.
+- The four sample podcast episodes use synthetic voices (ElevenLabs) and say so in their transcripts.
 - Mood signals and game scores are not clinical measures. Exercises, podcast scripts and emergency numbers need review by a clinician before real use.
 
 ## Checks

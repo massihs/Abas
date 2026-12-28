@@ -11,6 +11,7 @@ import { MoodDetail, MoodMonth } from '../patient/progress.tsx';
 import { ProgramProgress } from '../patient/tasks.tsx';
 import { describeSchedule, type GoalDraft, GoalForm, type TaskDraft, TaskForm } from '../shared/task-form.tsx';
 import { LineChart } from '../ui/charts.tsx';
+import { Hero } from '../ui/hero.tsx';
 import { Avatar, Confirm, DateInput, Empty, Load, Modal, Segmented, Tabs } from '../ui/kit.tsx';
 import { Weather } from '../ui/weather.tsx';
 import { TemporaryPassword } from './patients.tsx';
@@ -36,10 +37,10 @@ export function PatientPage() {
     <div className="page">
       <Load q={q}>{(p) => (
         <>
-          <div><Link to="/patients" className="btn quiet sm no-print" style={{ marginInlineStart: -14 }}><ArrowRight size={17} />مراجعان</Link>
-            <div className="page-head"><div className="row"><Avatar name={p.name} size={64} /><div><h1>{p.name}</h1><p className="small">{p.birthYear ? `${fa(toJalali(today()).y - p.birthYear)} ساله، ` : ''}همراه از {fmtDate(p.since)}، {fmtPhone(p.phone)}</p></div></div>
-              <div className="row no-print"><button className="btn" onClick={() => setDialog('appointment')}><CalendarPlus size={18} />نوبت</button><button className="icon-btn" aria-label="بازنشانی رمز" title="بازنشانی رمز" onClick={() => setDialog('reset')}><KeyRound size={19} /></button></div></div>
-            <div className="chips" style={{ marginTop: 10 }}>{p.focus.map((f) => <span key={f} className="chip">{f}</span>)}{p.attention.map((r) => <span key={r} className={`chip ${r === 'low_mood' || r === 'high_anxiety' ? 'rose' : 'saffron'}`}>{ATTENTION_LABELS[r]}</span>)}</div></div>
+          <Hero size="slim" view={{ hour: 'spring', fx: ['blossom', 'kiosk'], seed: 25 }} back={['/patients', 'مراجعان']} title={p.name} text={`${p.birthYear ? `${fa(toJalali(today()).y - p.birthYear)} ساله، ` : ''}همراه از ${fmtDate(p.since)}، ${fmtPhone(p.phone)}`}>
+            <div className="row no-print"><button className="btn gold" onClick={() => setDialog('appointment')}><CalendarPlus size={18} />نوبت</button><button className="btn" onClick={() => setDialog('reset')}><KeyRound size={18} />بازنشانی رمز</button></div>
+          </Hero>
+          <div className="chips">{p.focus.map((f) => <span key={f} className="chip" style={{ background: 'var(--surface)' }}>{f}</span>)}{p.attention.map((r) => <span key={r} className={`chip ${r === 'low_mood' || r === 'high_anxiety' ? 'rose' : 'saffron'}`}>{ATTENTION_LABELS[r]}</span>)}</div>
           <Tabs value={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} items={TABS} />
           {tab === 'overview' && <OverviewTab p={p} base={base} />}
           {tab === 'plan' && <PlanTab p={p} base={base} />}
@@ -92,7 +93,7 @@ function PlanTab({ p, base }: { p: File; base: string }) {
   const remove = useAct((id: string) => api.del(`${base}/tasks/${id}`), { done: 'تمرین از امروز به بعد برداشته شد.' });
   const stop = useAct((id: string) => api.post(`${base}/programs/${id}/stop`), { done: 'برنامه متوقف شد.' });
   const tasks = p.tasks.filter((t) => (!t.endDay || t.endDay >= today()) && !(t.frequency === 'once' && t.doneDays.length));
-  const row = (t: Task) => <div key={t.id} className="task"><div className="grow"><b style={{ fontWeight: 560 }}>{t.title}</b><div className="small faint">{KIND_LABELS[t.kind]}، {describeSchedule(t)}{t.startDay > today() ? `، از ${fmtDate(t.startDay)}` : ''}</div></div><span className="small muted">{fa(t.doneDays.filter((d) => d > addDays(today(), -14)).length)} بار در دو هفته</span>{t.byTherapist && !t.programId && <button className="icon-btn" aria-label={`برداشتن ${t.title}`} onClick={() => remove.mutate(t.id)}><Trash2 size={17} /></button>}</div>;
+  const row = (t: Task) => <div key={t.id} className="task"><div className="grow"><b style={{ fontWeight: 600 }}>{t.title}</b><div className="small faint">{KIND_LABELS[t.kind]}، {describeSchedule(t)}{t.startDay > today() ? `، از ${fmtDate(t.startDay)}` : ''}</div></div><span className="small muted">{fa(t.doneDays.filter((d) => d > addDays(today(), -14)).length)} بار در دو هفته</span>{t.byTherapist && !t.programId && <button className="icon-btn" aria-label={`برداشتن ${t.title}`} onClick={() => remove.mutate(t.id)}><Trash2 size={17} /></button>}</div>;
   const mine = tasks.filter((t) => t.byTherapist);
   const own = tasks.filter((t) => !t.byTherapist);
   return (
@@ -125,14 +126,14 @@ function MoodTab({ base }: { base: string }) {
       <div><Segmented label="بازه" value={days} onChange={setDays} items={[[14, 'دو هفته'], [30, 'یک ماه'], [90, 'سه ماه']]} /></div>
       <Load q={q}>{(moods) => moods.length === 0 ? <Empty title="در این بازه ثبتی نیست" /> : (
         <><div className="tiles" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))' }}>{([['mood', 'حال', 1, 5, [1, 3, 5]], ['anxiety', 'اضطراب', 1, 5, [1, 3, 5]], ['energy', 'انرژی', 1, 5, [1, 3, 5]], ['sleepHours', 'ساعت خواب', 0, 12, [0, 6, 12]]] as const).map(([k, l, min, max, ticks]) => <section key={k} className="card"><header><h3>{l}</h3></header><LineChart label={l} points={series(k)} min={min} max={max} ticks={[...ticks]} height={150} /></section>)}</div>
-          <div className="cols"><section className="card"><header><h2>ثبت‌ها و یادداشت‌ها</h2></header>{[...moods].reverse().slice(0, 12).map((m) => <div key={m.day} style={{ borderTop: '1px solid var(--line)', padding: '16px 0' }}><p className="small faint">{fmtDate(m.day)}</p><MoodDetail m={m} /></div>)}</section><section className="card"><MoodMonth base={base} /></section></div></>
+          <div className="cols"><section className="card"><header><h2>ثبت‌ها و یادداشت‌ها</h2></header>{[...moods].reverse().slice(0, 12).map((m) => <div key={m.day} style={{ borderTop: '1px solid var(--line)', padding: '16px 0' }}><p className="small faint">{fmtDate(m.day)}</p><MoodDetail m={m} /></div>)}</section><MoodMonth base={base} /></div></>
       )}</Load>
     </>
   );
 }
 function ActivityTab({ base }: { base: string }) {
   const q = useApi<Activity[]>(`${base}/activities`);
-  return <Load q={q}>{(list) => list.length ? <section className="card scroll-x"><table style={{ minWidth: 480 }}><thead><tr><th>فعالیت</th><th>نوع</th><th>مدت</th><th>امتیاز</th><th>زمان</th></tr></thead><tbody>{list.map((a) => <tr key={a.id}><td><b style={{ fontWeight: 560 }}>{a.title}</b></td><td className="small muted">{KIND_LABELS[a.kind]}</td><td>{fmtDuration(a.seconds)}</td><td>{a.score === null ? <span className="faint">–</span> : fa(a.score)}</td><td className="small faint">{fmtAgo(a.at)}</td></tr>)}</tbody></table></section> : <Empty title="هنوز فعالیتی ثبت نشده است" />}</Load>;
+  return <Load q={q}>{(list) => list.length ? <section className="card scroll-x"><table style={{ minWidth: 480 }}><thead><tr><th>فعالیت</th><th>نوع</th><th>مدت</th><th>امتیاز</th><th>زمان</th></tr></thead><tbody>{list.map((a) => <tr key={a.id}><td><b style={{ fontWeight: 600 }}>{a.title}</b></td><td className="small muted">{KIND_LABELS[a.kind]}</td><td>{fmtDuration(a.seconds)}</td><td>{a.score === null ? <span className="faint">–</span> : fa(a.score)}</td><td className="small faint">{fmtAgo(a.at)}</td></tr>)}</tbody></table></section> : <Empty title="هنوز فعالیتی ثبت نشده است" />}</Load>;
 }
 function JournalTab({ base }: { base: string }) {
   const q = useApi<JournalEntry[]>(`${base}/journal`);

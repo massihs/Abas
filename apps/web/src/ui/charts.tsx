@@ -68,8 +68,3 @@ export function Bars({ items, max }: { items: { label: string; value: number; te
   const top = max ?? Math.max(1, ...items.map((i) => i.value));
   return <div className="bars">{items.map((i) => <div className="bar" key={i.label} title={`${i.label}: ${i.text}`}><span className="clip">{i.label}</span><span className="rail"><i style={{ width: `${(i.value / top) * 100}%` }} /></span><span className="muted">{i.text}</span></div>)}</div>;
 }
-export function Spark({ values }: { values: number[] }) {
-  if (values.length < 2) return <span className="faint small">داده‌ی کافی نیست</span>;
-  const pts = values.map((v, i) => `${88 - (i / (values.length - 1)) * 84},${24 - ((v - 1) / 4) * 20}`);
-  return <svg width="92" height="28" viewBox="0 0 92 28" role="img" aria-label="روند حال دو هفته‌ی اخیر"><polyline points={pts.join(' ')} fill="none" stroke="var(--primary)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /><circle cx={pts.at(-1)!.split(',')[0]} cy={pts.at(-1)!.split(',')[1]} r="3.5" fill="var(--primary)" stroke="var(--surface)" strokeWidth="1.5" /></svg>;
-}

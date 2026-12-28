@@ -4,6 +4,7 @@ import { type FormEvent, useState } from 'react';
 import { api } from '../lib/api.ts';
 import { useAct, useApi, useTitle, useUser } from '../lib/hooks.tsx';
 import { Appearance, LogoutOthers, PasswordForm } from '../shared/account.tsx';
+import { Hero } from '../ui/hero.tsx';
 import { Avatar, Confirm, Field, Load, Modal, Name, NumberInput, Switch } from '../ui/kit.tsx';
 import { TemporaryPassword } from './patients.tsx';
 
@@ -20,7 +21,7 @@ export function TherapistSettings() {
   }, { done: 'تغییرها ذخیره شد.' });
   const submit = (e: FormEvent) => { e.preventDefault(); save.mutate(); };
   return (
-    <div className="page"><h1>تنظیمات</h1>
+    <div className="page"><Hero size="slim" view={{ hour: 'mist', fx: ['clouds', 'kiosk'], seed: 23 }} title="تنظیمات" />
       <div className="cols">
         <form className="card form" onSubmit={submit}><h2>نمایه‌ی درمانگر</h2><p className="small muted">مراجعان این اطلاعات را هنگام انتخاب درمانگر می‌بینند.</p>
           <div className="two"><Field label="نام"><input className="input" required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></Field><Field label="عنوان"><input className="input" maxLength={80} value={t.title} onChange={(e) => set({ title: e.target.value })} /></Field></div>

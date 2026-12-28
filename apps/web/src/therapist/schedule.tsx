@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../lib/api.ts';
 import { useAct, useApi, useTitle } from '../lib/hooks.tsx';
+import { Hero } from '../ui/hero.tsx';
 import { Avatar, cx, DateInput, Field, Load, Modal, Segmented, Tabs, TimeSelect } from '../ui/kit.tsx';
 
 export const STATUS = { scheduled: 'پیش رو', completed: 'برگزار شد', cancelled: 'لغو شد', no_show: 'غیبت' } as const;
@@ -17,7 +18,7 @@ export function Schedule() {
   const q = useApi<Appointment[]>(`/therapist/appointments?from=${start}&to=${addDays(start, 6)}`);
   return (
     <div className="page">
-      <div className="page-head"><h1>نوبت‌ها</h1><button className="btn primary" onClick={() => setAdding(true)}><CalendarPlus size={18} />نوبت تازه</button></div>
+      <Hero size="slim" view={{ hour: 'sun', fx: ['kiosk', 'pool', 'clouds'], seed: 19 }} title="نوبت‌ها"><button className="btn gold" onClick={() => setAdding(true)}><CalendarPlus size={18} />نوبت تازه</button></Hero>
       <Tabs value={tab} onChange={setTab} items={{ week: 'تقویم هفته', hours: 'ساعت‌های کاری' }} />
       {tab === 'hours' ? <Hours /> : (
         <>

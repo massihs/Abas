@@ -3,6 +3,7 @@ import { CalendarPlus, MapPin, Video } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../lib/api.ts';
 import { useAct, useApi, useTitle } from '../lib/hooks.tsx';
+import { Hero } from '../ui/hero.tsx';
 import { Avatar, Confirm, cx, Empty, Field, JalaliMonth, Load, Modal, Name, Segmented, Tabs } from '../ui/kit.tsx';
 
 export const STATUS = { scheduled: 'پیش رو', completed: 'برگزار شد', cancelled: 'لغو شد', no_show: 'حاضر نشدید' } as const;
@@ -10,7 +11,7 @@ const MODES: ['online' | 'in_person', string][] = [['online', 'آنلاین'], [
 
 export function DateBox({ at }: { at: string }) {
   const j = toJalali(dayOf(at));
-  return <div className="datebox"><b>{fa(j.d)}</b>{MONTHS[j.m - 1]}</div>;
+  return <div className={cx('datebox', new Date(at) < new Date() && 'past')}><b>{fa(j.d)}</b>{MONTHS[j.m - 1]}</div>;
 }
 export function Appointments() {
   useTitle('نوبت‌ها');
@@ -23,9 +24,9 @@ export function Appointments() {
   const upcoming = (a: Appointment) => a.status === 'scheduled' && new Date(a.endsAt) > new Date();
   return (
     <div className="page">
-      <div className="page-head"><div><h1>نوبت‌ها</h1><p>تا {fa(CHANGE_HOURS)} ساعت پیش از جلسه می‌توانید نوبت را جابه‌جا یا لغو کنید.</p></div><button className="btn primary" onClick={() => setBooking({})}><CalendarPlus size={18} />نوبت تازه</button></div>
+      <Hero view={{ hour: 'sun', fx: ['kiosk', 'pool', 'clouds'], seed: 19 }} title="نوبت‌ها" text={`تا ${fa(CHANGE_HOURS)} ساعت پیش از جلسه می‌توانید نوبت را جابه‌جا یا لغو کنید.`}><button className="btn gold" onClick={() => setBooking({})}><CalendarPlus size={18} />نوبت تازه</button></Hero>
       <Tabs value={tab} onChange={setTab} items={{ next: 'پیش رو', past: 'جلسه‌های گذشته', team: 'درمانگران' }} />
-      {tab === 'team' ? <Load q={team}>{(list) => <div className="tiles">{list.map((t) => <article key={t.id} className="card stack"><div className="row"><Avatar name={t.name} size={56} /><div><h3><Name>{t.name}</Name></h3><span className="small muted">{t.title}</span></div></div><p className="small">{t.bio}</p><div className="chips">{t.specialties.map((s) => <span key={s} className="chip">{s}</span>)}</div><p className="small faint">جلسه‌ی {fa(t.sessionMinutes)} دقیقه‌ای{t.years > 0 ? `، ${fa(t.years)} سال تجربه` : ''}</p><button className="btn" disabled={!t.accepting} onClick={() => setBooking({ therapistId: t.id })}>{t.accepting ? 'دیدن زمان‌های خالی' : 'فعلاً نوبت نمی‌دهد'}</button></article>)}</div>}</Load> : (
+      {tab === 'team' ? <Load q={team}>{(list) => <div className="tiles one">{list.map((t) => <article key={t.id} className="card stack"><div className="row"><Avatar name={t.name} size={56} /><div><h3><Name>{t.name}</Name></h3><span className="small muted">{t.title}</span></div></div><p className="small">{t.bio}</p><div className="chips">{t.specialties.map((s) => <span key={s} className="chip">{s}</span>)}</div><p className="small faint">جلسه‌ی {fa(t.sessionMinutes)} دقیقه‌ای{t.years > 0 ? `، ${fa(t.years)} سال تجربه` : ''}</p><button className="btn" disabled={!t.accepting} onClick={() => setBooking({ therapistId: t.id })}>{t.accepting ? 'دیدن زمان‌های خالی' : 'فعلاً نوبت نمی‌دهد'}</button></article>)}</div>}</Load> : (
         <Load q={q}>{(all) => {
           const list = tab === 'next' ? all.filter(upcoming).reverse() : all.filter((a) => !upcoming(a));
           if (!list.length) return <Empty icon={<CalendarPlus size={32} />} title={tab === 'next' ? 'نوبتی پیش رو ندارید' : 'هنوز جلسه‌ای ثبت نشده'}>{tab === 'next' && <button className="btn" onClick={() => setBooking({})}>گرفتن نوبت</button>}</Empty>;

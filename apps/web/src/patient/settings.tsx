@@ -4,6 +4,7 @@ import { api } from '../lib/api.ts';
 import { useAct, useApi, useTitle, useUser } from '../lib/hooks.tsx';
 import { FocusPicker } from '../public/auth.tsx';
 import { Appearance, LogoutOthers, PasswordForm } from '../shared/account.tsx';
+import { Hero } from '../ui/hero.tsx';
 import { Field, Load, Name, NumberInput, Switch, TimeSelect } from '../ui/kit.tsx';
 
 interface Access { therapistId: string; name: string; title: string; granted: boolean; lastSeen: string | null }
@@ -19,7 +20,7 @@ export function PatientSettings() {
   const submit = (e: FormEvent) => { e.preventDefault(); save.mutate(); };
   return (
     <div className="page">
-      <h1>تنظیمات</h1>
+      <Hero size="slim" view={{ hour: 'mist', fx: ['clouds', 'kiosk'], seed: 23 }} title="تنظیمات" />
       <div className="cols">
         <form className="card form" onSubmit={submit}>
           <h2>مشخصات من</h2>

@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { api } from '../lib/api.ts';
 import { useAct, useApi, useTitle } from '../lib/hooks.tsx';
 import { ReportView } from '../shared/report.tsx';
+import { Hero } from '../ui/hero.tsx';
 import { Avatar, DateInput, Empty, Field, Load, Modal, Name, Segmented, Switch } from '../ui/kit.tsx';
 
 export function ReportList({ list, name }: { list: SavedReport[]; name: string }) {
@@ -47,7 +48,7 @@ export function Reports() {
   const [step, setStep] = useState<'pick' | string | null>(null);
   return (
     <div className="page">
-      <div className="page-head"><div><h1>گزارش‌ها</h1><p>گزارش‌های ذخیره‌شده‌ی شما، تازه‌ترین در بالا.</p></div><button className="btn primary" onClick={() => setStep('pick')}><Plus size={18} />گزارش تازه</button></div>
+      <Hero size="slim" view={{ hour: 'day', fx: ['clouds', 'birds', 'path'], seed: 17 }} title="گزارش‌ها" text="گزارش‌های ذخیره‌شده‌ی شما، تازه‌ترین در بالا."><button className="btn gold" onClick={() => setStep('pick')}><Plus size={18} />گزارش تازه</button></Hero>
       <Load q={q}>{(list) => list.length ? <section className="card">{list.map((r) => <Link key={r.id} className="track" to={`/patients/${r.patientId}?tab=reports`}><Avatar name={r.patientName} /><span className="grow"><b>{r.patientName}</b><span className="small muted" style={{ display: 'block' }}>{fmtDayMonth(r.from)} تا {fmtDate(r.to)}</span></span><span className={`chip ${r.shared ? 'teal' : ''}`}>{r.shared ? 'هم‌رسانی‌شده' : 'خصوصی'}</span></Link>)}</section> : <Empty icon={<FileText size={32} />} title="هنوز گزارشی نساخته‌اید" />}</Load>
       {step === 'pick' && <Modal title="گزارش برای چه کسی؟" onClose={() => setStep(null)}><Load q={patients}>{(list) => <div className="stack sm">{list.map((p) => <button key={p.id} className="pick" onClick={() => setStep(p.id)}><Avatar name={p.name} /><b>{p.name}</b></button>)}</div>}</Load></Modal>}
       {step && step !== 'pick' && <NewReport key={step} base={`/therapist/patients/${step}`} onClose={() => setStep(null)} />}

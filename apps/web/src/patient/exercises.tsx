@@ -1,10 +1,12 @@
 import { type Exercise, EXERCISE_CATEGORIES, type ExerciseCategory, EXERCISES, fa, fmtDuration, type Prompt } from '@mindset/shared';
-import { ArrowRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { api } from '../lib/api.ts';
 import { useAct, useTitle } from '../lib/hooks.tsx';
 import { sound, usePlayer } from '../lib/player.tsx';
+import { Cover, exerciseView } from '../ui/covers.tsx';
+import { Hero, Scene } from '../ui/hero.tsx';
 import { cx } from '../ui/kit.tsx';
 
 export function Exercises() {
@@ -13,9 +15,9 @@ export function Exercises() {
   const list = EXERCISES.filter((e) => cat === 'all' || e.category === cat);
   return (
     <div className="page">
-      <div className="page-head"><div><h1>تمرین‌ها</h1><p>کوتاه و ساده. هر زمان خواستید می‌توانید مکث کنید یا کنار بگذارید.</p></div></div>
-      <div className="chips"><button className={cx('chip', cat === 'all' && 'on')} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>همه</button>{(Object.keys(EXERCISE_CATEGORIES) as ExerciseCategory[]).map((c) => <button key={c} className={cx('chip', cat === c && 'on')} aria-pressed={cat === c} onClick={() => setCat(c)}>{EXERCISE_CATEGORIES[c]}</button>)}</div>
-      <div className="tiles">{list.map((e) => <Link key={e.id} to={`/exercises/${e.id}`} className="tile"><h3>{e.title}</h3><p>{e.summary}</p><span className="meta"><span className="chip">{EXERCISE_CATEGORIES[e.category]}</span>{fa(e.minutes)} دقیقه</span></Link>)}</div>
+      <Hero view={{ hour: 'dawn', fx: ['sea', 'birds'], seed: 2 }} title="تمرین‌ها" text="کوتاه و ساده. هر زمان خواستید می‌توانید مکث کنید یا کنار بگذارید." />
+      <div className="chips scroll"><button className={cx('chip', cat === 'all' && 'on')} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>همه</button>{(Object.keys(EXERCISE_CATEGORIES) as ExerciseCategory[]).map((c) => <button key={c} className={cx('chip', cat === c && 'on')} aria-pressed={cat === c} onClick={() => setCat(c)}>{EXERCISE_CATEGORIES[c]}</button>)}</div>
+      <div className="tiles">{list.map((e, i) => { const lead = i === 0 && cat === 'all'; return <Link key={e.id} to={`/exercises/${e.id}`} className={cx('tile', lead && 'lead')}><span className="pic"><Cover view={exerciseView(e)} w={lead ? 600 : 400} /><span className="tag">{fa(e.minutes)} دقیقه</span></span><span><h3>{e.title}</h3><p>{lead ? e.about : e.summary}</p><span className="meta">{EXERCISE_CATEGORIES[e.category]}</span></span></Link>; })}</div>
       <p className="small faint">این تمرین‌ها جایگزین درمان نیستند. اگر تمرینی حالتان را بدتر کرد، آن را متوقف کنید و در جلسه درباره‌اش بگویید.</p>
     </div>
   );
@@ -27,7 +29,7 @@ export function ExercisePage() {
   if (!exercise) return <Navigate to="/exercises" replace />;
   return (
     <div className="page" key={exercise.id}>
-      <div><Link to="/exercises" className="btn quiet sm" style={{ marginInlineStart: -14 }}><ArrowRight size={17} />تمرین‌ها</Link><h1>{exercise.title}</h1><p className="muted" style={{ maxWidth: '62ch' }}>{exercise.about}</p></div>
+      <Hero view={exerciseView(exercise)} back={['/exercises', 'تمرین‌ها']} title={exercise.title} text={exercise.about} />
       {exercise.body.type === 'reflect' ? <Reflect exercise={exercise} body={exercise.body} /> : <Timed exercise={exercise} />}
     </div>
   );
@@ -86,6 +88,7 @@ function Timed({ exercise }: { exercise: Exercise }) {
   const left = Math.ceil(before + beat.seconds - elapsed);
   return (
     <section className="stage" aria-live="off">
+      <Scene view={{ ...exerciseView(exercise), fx: [...exerciseView(exercise).fx!, 'nodisc'] }} peak={0.5} />
       {state === 'ready' && (
         <>
           <p className="guide-text" style={{ minHeight: 0 }}>{breathing ? body.phases.map((p) => `${p.label} ${fa(p.seconds)}`).join('، ') : exercise.summary}</p>
@@ -123,7 +126,7 @@ function Reflect({ exercise, body }: { exercise: Exercise; body: Extract<Exercis
   const set = (v: string) => setAnswers((a) => a.map((x, i) => (i === step ? v : x)));
   const next = (e: FormEvent) => { e.preventDefault(); if (last) save.mutate(); else setStep(step + 1); };
   return (
-    <form className="card stack lg" style={{ maxWidth: 700, width: '100%', padding: 'clamp(20px, 4vw, 36px)' }} onSubmit={next}>
+    <form className="card stack lg" style={{ maxWidth: 760, width: '100%', marginInline: 'auto', padding: 'clamp(22px, 4vw, 44px)' }} onSubmit={next}>
       <div className="meter" role="progressbar" aria-label="پیشرفت" aria-valuenow={step} aria-valuemax={body.prompts.length}><i style={{ width: `${(step / body.prompts.length) * 100}%` }} /></div>
       {prompt ? <PromptInput key={step} prompt={prompt} value={answers[step]!} onChange={set} /> : (
         <div className="stack"><h2>{body.closing}</h2><label className="check"><input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} /><span>با درمانگرم در میان بگذار<span className="small muted" style={{ display: 'block' }}>در غیر این صورت فقط خودتان آن را می‌بینید.</span></span></label></div>

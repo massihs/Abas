@@ -8,11 +8,12 @@ export const cx = (...xs: (string | false | null | undefined)[]) => xs.filter(Bo
 /** Isolates a name such as Dr. Abdi, so punctuation around it stays in place in Persian text. */
 export const Name = ({ children }: { children: string }) => <bdi>{children}</bdi>;
 
+const PIGMENTS = [['#2b3aa0', '#fff'], ['#0f7f76', '#fff'], ['#ffc24b', '#3a2400'], ['#c8324f', '#fff'], ['#8fd6e0', '#0d3b52'], ['#f9b4bb', '#6b1230'], ['#7a4bb0', '#fff']] as const;
 export function Avatar({ name, size = 42 }: { name: string; size?: number }) {
-  const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+  const [bg, ink] = PIGMENTS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % PIGMENTS.length]!;
   const parts = name.replace(/^Dr\.\s*/, '').split(' ');
   const text = /[A-Za-z]/.test(name) ? parts[0]![0] : parts.slice(0, 2).map((p) => p[0]).join('\u200c');
-  return <span className="avatar" aria-hidden="true" style={{ width: size, height: size, fontSize: size * 0.36, background: `hsl(${hue} 38% 84%)`, color: `hsl(${hue} 45% 24%)` }}>{text}</span>;
+  return <span className="avatar" aria-hidden="true" style={{ width: size, height: size, fontSize: size * 0.36, background: bg, color: ink }}>{text}</span>;
 }
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
@@ -65,7 +66,7 @@ export const Switch = ({ label, checked, onChange, hint }: { label: ReactNode; c
 export function Scale({ label, value, onChange, labels }: { label: string; value: number | null; onChange: (v: number) => void; labels: readonly string[] }) {
   return (
     <div className="scale" role="radiogroup" aria-label={label}>
-      <b style={{ fontWeight: 560 }}>{label}</b>
+      <b>{label}</b>
       <div className="dots">{labels.map((l, i) => <button type="button" key={l} role="radio" aria-checked={value === i + 1} onClick={() => onChange(i + 1)}>{l}</button>)}</div>
     </div>
   );

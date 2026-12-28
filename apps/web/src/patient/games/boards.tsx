@@ -97,7 +97,7 @@ export const Stroop: Board = ({ onEnd }) => {
   const answer = (i: number) => { setTotal(total + 1); if (i === card.ink) setRight(right + 1); setCard(stroopCard(`${card.word}${card.ink}`)); };
   return (
     <div className="stack"><div className="hud"><span>زمان: <b>{fmtDuration(Math.ceil(left))}</b></span><span>درست: <b>{fa(right)}</b></span></div>
-      <div className="card" style={{ display: 'grid', placeItems: 'center', minHeight: 190, background: '#fff' }}><span style={{ font: '700 clamp(58px, 15vw, 92px)/1.3 var(--body)', color: COLORS[card.ink]![1] }}>{COLORS[card.word]![0]}</span></div>
+      <div className="card" style={{ display: 'grid', placeItems: 'center', minHeight: 190, background: '#fff' }}><span style={{ fontWeight: 900, fontSize: 'clamp(62px, 15vw, 104px)', lineHeight: 1.4, color: COLORS[card.ink]![1] }}>{COLORS[card.word]![0]}</span></div>
       <p className="muted" style={{ textAlign: 'center' }}>واژه با چه رنگی نوشته شده است؟</p>
       <div className="board" style={columns(2)}>{COLORS.map(([name, hex], i) => <button key={name} className="btn" style={{ minHeight: 58 }} onClick={() => answer(i)}><span style={{ width: 16, height: 16, borderRadius: 16, background: hex }} />{name}</button>)}</div></div>
   );
@@ -130,8 +130,8 @@ export const Patterns: Board = ({ onEnd }) => {
   const p = puzzles[at]!;
   const next = () => { if (at + 1 === puzzles.length) return onEnd({ score: clamp((right / puzzles.length) * 100), text: `${fa(right)} دنباله از ${fa(puzzles.length)} دنباله را کشف کردید.` }); setAt(at + 1); setPicked(null); };
   return (
-    <div className="card stack lg" style={{ maxWidth: 640, width: '100%', marginInline: 'auto' }}><div className="hud"><span>دنباله‌ی <b>{fa(at + 1)}</b> از {fa(puzzles.length)}</span><span>درست: <b>{fa(right)}</b></span></div>
-      <div className="row wrap" style={{ justifyContent: 'center', font: '600 clamp(26px, 6vw, 36px) var(--body)', gap: 18 }}>{p.seq.map((n, i) => <span key={i}>{fa(n)}</span>)}<span style={{ color: 'var(--primary)' }}>{picked === null ? '؟' : fa(p.answer)}</span></div>
+    <div className="stack lg" style={{ maxWidth: 640, width: '100%', marginInline: 'auto' }}><div className="hud"><span>دنباله‌ی <b>{fa(at + 1)}</b> از {fa(puzzles.length)}</span><span>درست: <b>{fa(right)}</b></span></div>
+      <div className="row wrap" style={{ justifyContent: 'center', fontWeight: 850, fontSize: 'clamp(28px, 6vw, 44px)', gap: 22 }}>{p.seq.map((n, i) => <span key={i}>{fa(n)}</span>)}<span style={{ color: 'var(--primary)' }}>{picked === null ? '؟' : fa(p.answer)}</span></div>
       <div className="board" style={columns(4)}>{p.options.map((o) => <button key={o} className={cx('cell', picked !== null && o === p.answer && 'found', picked === o && o !== p.answer && 'wrong')} disabled={picked !== null} onClick={() => { setPicked(o); if (o === p.answer) setRight(right + 1); }}>{fa(o)}</button>)}</div>
       <div className="row between" style={{ minHeight: 48 }} role="status">{picked !== null && <><span className="row small"><Lightbulb size={18} />{p.rule}</span><button className="btn primary" autoFocus onClick={next}>{at + 1 === puzzles.length ? 'پایان' : 'بعدی'}</button></>}</div></div>
   );
@@ -169,14 +169,14 @@ export const Sand: Board = () => {
     c.width = c.clientWidth * scale; c.height = c.clientHeight * scale;
     const g = c.getContext('2d')!;
     g.scale(scale, scale);
-    g.fillStyle = '#ead9b8'; g.fillRect(0, 0, c.clientWidth, c.clientHeight);
+    g.fillStyle = '#f0c692'; g.fillRect(0, 0, c.clientWidth, c.clientHeight);
     const grains = Math.min(26_000, (c.clientWidth * c.clientHeight) / 14);
     for (let i = 0; i < grains; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgb(140 105 55 / .13)' : 'rgb(255 250 235 / .4)'; g.fillRect(Math.random() * c.clientWidth, Math.random() * c.clientHeight, 1.4, 1.4); }
     for (const [x, y, r] of [[0.2, 0.68, 34], [0.27, 0.76, 20], [0.78, 0.3, 28]] as const) {
       const [px, py] = [c.clientWidth * x, c.clientHeight * y];
       for (let k = 4; k > 0; k--) { g.strokeStyle = 'rgb(150 115 65 / .3)'; g.lineWidth = 2; g.beginPath(); g.ellipse(px, py, r + k * 9, r * 0.75 + k * 9, 0, 0, 7); g.stroke(); }
       const shade = g.createRadialGradient(px - r / 3, py - r / 3, 2, px, py, r);
-      shade.addColorStop(0, '#8d9796'); shade.addColorStop(1, '#48555a');
+      shade.addColorStop(0, '#7a81c4'); shade.addColorStop(1, '#3a4080');
       g.fillStyle = shade; g.beginPath(); g.ellipse(px, py, r, r * 0.75, 0, 0, 7); g.fill();
     }
   };

@@ -1,3 +1,6 @@
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { addDays, adherence, fromJalali, isDue, recommend, startOfWeek, today, toJalali, weekdayOf } from '@mindset/shared';
@@ -87,9 +90,12 @@ test('validation messages are always Persian', async () => {
 });
 
 test('demo data seeds once and only into an empty database', async () => {
-  assert.equal(await seedDemo(w.db), false);
+  assert.equal(await seedDemo(w.db, tmpdir()), false);
   const fresh = process.env.TEST_DATABASE_URL ? null : await world();
   if (!fresh) return;
-  assert.equal(await seedDemo(fresh.db), true);
+  const media = mkdtempSync(join(tmpdir(), 'mindset-seed-'));
+  assert.equal(await seedDemo(fresh.db, media), true);
+  assert.equal(readdirSync(media).length, 4, 'every sample episode has its recording');
+  rmSync(media, { recursive: true });
   await fresh.close();
 });

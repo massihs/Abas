@@ -4,6 +4,7 @@ import { type FormEvent, useState } from 'react';
 import { api } from '../lib/api.ts';
 import { useAct, useApi, useTitle } from '../lib/hooks.tsx';
 import { describeSchedule, FREQUENCIES, ItemPicker, WeekdayPicker } from '../shared/task-form.tsx';
+import { Hero } from '../ui/hero.tsx';
 import { Confirm, Empty, Field, Load, Modal, Segmented } from '../ui/kit.tsx';
 
 type Draft = Omit<Program, 'id' | 'activeCount'> & { id?: string };
@@ -18,9 +19,9 @@ export function Programs() {
   const create = () => setEditing({ title: '', summary: '', weeks: 4, items: [newItem(4)] });
   return (
     <div className="page">
-      <div className="page-head"><div><h1>برنامه‌های درمانی</h1><p>یک بار بسازید و از پرونده‌ی هر مراجع شروعش کنید. ویرایش برنامه روی کسانی که آن را شروع کرده‌اند اثری ندارد.</p></div><button className="btn primary" onClick={create}><Plus size={18} />برنامه‌ی تازه</button></div>
-      <Load q={q}>{(list) => list.length ? <div className="tiles" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 330px), 1fr))' }}>{list.map((p) => (
-        <article key={p.id} className="card stack"><div className="row between"><h2>{p.title}</h2><span className="chip teal">{fa(p.weeks)} هفته</span></div><p className="muted small">{p.summary}</p><ul className="stack sm">{p.items.map((i, k) => <li key={k} className="row between small"><span>{i.title}</span><span className="faint">{describeSchedule(i)}</span></li>)}</ul>
+      <Hero size="slim" view={{ hour: 'dawn', fx: ['path', 'clouds'], seed: 13 }} title="برنامه‌های درمانی" text="یک بار بسازید و از پرونده‌ی هر مراجع شروعش کنید. ویرایش برنامه روی کسانی که آن را شروع کرده‌اند اثری ندارد."><button className="btn gold" onClick={create}><Plus size={18} />برنامه‌ی تازه</button></Hero>
+      <Load q={q}>{(list) => list.length ? <div className="tiles one" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 440px), 1fr))' }}>{list.map((p) => (
+        <article key={p.id} className="card stack"><div className="row between"><h2>{p.title}</h2><span className="chip teal">{fa(p.weeks)} هفته</span></div><p className="muted small">{p.summary}</p><ul className="plan">{p.items.map((i, k) => <li key={k}><span><b>{i.title}</b><span className="small faint" style={{ display: 'block' }}>{describeSchedule(i)}</span></span><span className="weeks" role="img" aria-label={`هفته‌ی ${fa(i.fromWeek)} تا ${fa(i.toWeek)} از ${fa(p.weeks)}`}>{Array.from({ length: p.weeks }, (_, w) => <i key={w} className={w + 1 >= i.fromWeek && w + 1 <= i.toWeek ? 'on' : undefined} />)}</span></li>)}</ul>
           <div className="row between"><span className="small faint">{p.activeCount ? `${fa(p.activeCount)} مراجع در حال انجام` : 'فعلاً کسی در حال انجام نیست'}</span><span className="row" style={{ gap: 0 }}><button className="icon-btn" aria-label={`نسخه‌برداری از ${p.title}`} onClick={() => setEditing({ ...p, id: undefined, title: `${p.title} (نسخه)` })}><Copy size={17} /></button><button className="icon-btn" aria-label={`ویرایش ${p.title}`} onClick={() => setEditing(p)}><Pencil size={17} /></button><button className="icon-btn" aria-label={`حذف ${p.title}`} onClick={() => setRemoving(p)}><Trash2 size={17} /></button></span></div></article>
       ))}</div> : <Empty title="هنوز برنامه‌ای نساخته‌اید"><button className="btn" onClick={create}>ساخت اولین برنامه</button></Empty>}</Load>
       {editing && <Editor draft={editing} onClose={() => setEditing(null)} />}

@@ -1,9 +1,11 @@
 import { fa, type Game, GAME_SKILLS, GAMES, type GameSkill } from '@mindset/shared';
-import { ArrowRight, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { type ComponentType, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { api } from '../lib/api.ts';
 import { useAct, useApi, useTitle } from '../lib/hooks.tsx';
+import { GameArt } from '../ui/covers.tsx';
+import { Hero } from '../ui/hero.tsx';
 import { cx } from '../ui/kit.tsx';
 import { Lanterns, Memory, Patterns, Sand, Schulte, Sequence, Stroop } from './games/boards.tsx';
 import { Assertive, Faces, Pause, Smile, ThoughtTraps } from './games/psych.tsx';
@@ -19,9 +21,9 @@ export function Games() {
   const bests = useApi<Best[]>('/patient/bests');
   return (
     <div className="page">
-      <div className="page-head"><div><h1>بازی‌های ذهنی</h1><p>چند دقیقه تمرین سبک برای شناخت ذهن، حافظه، تمرکز و حل مسئله. امتیازها فقط برای مقایسه با خودتان‌اند و معنای بالینی ندارند.</p></div></div>
-      <div className="chips"><button className={cx('chip', skill === 'all' && 'on')} aria-pressed={skill === 'all'} onClick={() => setSkill('all')}>همه</button>{(Object.keys(GAME_SKILLS) as GameSkill[]).map((s) => <button key={s} className={cx('chip', skill === s && 'on')} aria-pressed={skill === s} onClick={() => setSkill(s)}>{GAME_SKILLS[s]}</button>)}</div>
-      <div className="tiles">{GAMES.filter((g) => skill === 'all' || g.skill === skill).map((g) => { const b = bests.data?.find((x) => x.refId === g.id); return <Link key={g.id} to={`/games/${g.id}`} className="tile"><h3>{g.title}</h3><p>{g.summary}</p><span className="meta"><span className="chip">{GAME_SKILLS[g.skill]}</span>{g.scored && b?.best != null ? `بهترین امتیاز: ${fa(b.best)}` : `${fa(g.minutes)} دقیقه`}</span></Link>; })}</div>
+      <Hero view={{ hour: 'dusk', fx: ['birds', 'path', 'kiosk'], seed: 14 }} title="بازی‌های ذهنی" text="چند دقیقه تمرین سبک برای شناخت ذهن، حافظه، تمرکز و حل مسئله. امتیازها فقط برای مقایسه با خودتان‌اند و معنای بالینی ندارند." />
+      <div className="chips scroll"><button className={cx('chip', skill === 'all' && 'on')} aria-pressed={skill === 'all'} onClick={() => setSkill('all')}>همه</button>{(Object.keys(GAME_SKILLS) as GameSkill[]).map((s) => <button key={s} className={cx('chip', skill === s && 'on')} aria-pressed={skill === s} onClick={() => setSkill(s)}>{GAME_SKILLS[s]}</button>)}</div>
+      <div className="tiles">{GAMES.filter((g) => skill === 'all' || g.skill === skill).map((g) => { const b = bests.data?.find((x) => x.refId === g.id); return <Link key={g.id} to={`/games/${g.id}`} className="tile"><span className="pic"><GameArt id={g.id} /><span className="tag">{fa(g.minutes)} دقیقه</span></span><h3>{g.title}</h3><p>{g.summary}</p><span className="meta"><span>{GAME_SKILLS[g.skill]}</span>{g.scored && b?.best != null && <b style={{ color: 'var(--ink)' }}>بهترین امتیاز: {fa(b.best)}</b>}</span></Link>; })}</div>
     </div>
   );
 }
@@ -49,10 +51,10 @@ function GameRunner({ game }: { game: Game }) {
   const Board = BOARDS[game.id]!;
   return (
     <div className="page">
-      <div><Link to="/games" className="btn quiet sm" style={{ marginInlineStart: -14 }}><ArrowRight size={17} />بازی‌ها</Link><h1>{game.title}</h1><p className="muted" style={{ maxWidth: '62ch' }}>{game.how}</p></div>
-      {round === 0 && <div className="card empty" style={{ paddingBlock: 60 }}><h2>آماده‌اید؟</h2><p>{fa(game.minutes)} دقیقه، بدون عجله.</p><button className="btn primary" onClick={start}><Play size={18} />شروع</button></div>}
-      {round > 0 && !result && <Board key={round} onEnd={end} />}
-      {result && <div className="card empty" style={{ paddingBlock: 50 }}><span className="muted">امتیاز شما</span><b style={{ font: '600 76px/1 var(--display)' }}>{fa(result.score)}</b><p>{result.text}{before.current !== null && result.score > before.current ? ' این بهترین امتیاز شما تا امروز است.' : ''}</p><div className="row"><button className="btn primary" onClick={start}>دوباره</button><Link className="btn" to="/games">بازی‌های دیگر</Link></div></div>}
+      <Hero size="slim" view={{ hour: 'dusk', fx: ['birds', 'path', 'kiosk'], seed: 14 }} back={['/games', 'بازی‌ها']} title={game.title} text={round > 0 && !result ? undefined : game.how} />
+      {round === 0 && <div className="ready"><div className="pic"><GameArt id={game.id} /></div><div><h2>آماده‌اید؟</h2><p>{fa(game.minutes)} دقیقه، بدون عجله.</p><button className="btn primary" onClick={start}><Play size={18} />شروع</button></div></div>}
+      {round > 0 && !result && <div className="arena"><Board key={round} onEnd={end} /></div>}
+      {result && <div className="result empty"><span>امتیاز شما</span><b className="score">{fa(result.score)}</b><p>{result.text}{before.current !== null && result.score > before.current ? ' این بهترین امتیاز شما تا امروز است.' : ''}</p><div className="row"><button className="btn gold" onClick={start}>دوباره</button><Link className="btn" to="/games">بازی‌های دیگر</Link></div></div>}
     </div>
   );
 }

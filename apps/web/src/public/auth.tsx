@@ -5,26 +5,30 @@ import { useNavigate } from 'react-router';
 import { api } from '../lib/api.ts';
 import { setSession, useAct, useApi, useTitle } from '../lib/hooks.tsx';
 import { Avatar, cx, Field, Load, Modal, Name, NumberInput, Password } from '../ui/kit.tsx';
-import { Mark, Sky } from '../ui/weather.tsx';
+import { isLight, MOOD_VIEWS } from '../ui/art.tsx';
+import { nowView, Scene } from '../ui/hero.tsx';
+import { Mark } from '../ui/weather.tsx';
 import { CrisisHelp } from '../shared/help.tsx';
 
 interface Meta { demo: { role: string; name: string; phone: string; password: string }[] | null; therapists: TherapistCard[] }
 
 export function Auth() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [level, setLevel] = useState(0);
+  const [step, setStep] = useState(0);
   const [help, setHelp] = useState(false);
   const meta = useApi<Meta>('/meta');
   useTitle(mode === 'login' ? 'ورود' : 'ساخت حساب');
-  useEffect(() => { const t = setInterval(() => setLevel((l) => [4, 0, 0, 5, 3, 0][l]!), 6000); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => setStep((n) => n + 1), 7000); return () => clearInterval(t); }, []);
+  // The same garden through the hour it is now, then sun, rain and a clearing sky.
+  const view = [nowView(), MOOD_VIEWS[5]!, MOOD_VIEWS[2]!, MOOD_VIEWS[4]!][step % 4]!;
   return (
     <main className="auth">
       <div className="auth-form"><div className="stack lg">
-        <div className="brand" style={{ justifyContent: 'flex-end', padding: 0 }}><Mark />MINDSET</div>
+        <div className="brand"><Mark />MINDSET</div>
         {mode === 'login' ? <Login meta={meta.data} onRegister={() => setMode('register')} /> : <Load q={meta}>{(m) => <Register therapists={m.therapists} onLogin={() => setMode('login')} />}</Load>}
         <button className="btn quiet sm" style={{ color: 'var(--rose)' }} onClick={() => setHelp(true)}>همین حالا به کمک فوری نیاز دارید؟</button>
       </div></div>
-      <Sky level={level}><div className="sky-top"><h1>هوای دلتان را هر روز ببینید</h1><p>همراهی آرام میان جلسه‌های درمان: ثبت حال، تمرین‌های کوتاه و گفت‌وگویی پیوسته با درمانگر.</p></div></Sky>
+      <section className="sky" data-light={isLight(view.hour)}><Scene view={view} peak={0.4} ground="var(--ridge, transparent)" /><div className="sky-top"><h1>هوای دلتان را هر روز ببینید</h1><p>همراهی آرام میان جلسه‌های درمان: ثبت حال، تمرین‌های کوتاه و گفت‌وگویی پیوسته با درمانگر.</p></div></section>
       {help && <CrisisHelp onClose={() => setHelp(false)} />}
     </main>
   );

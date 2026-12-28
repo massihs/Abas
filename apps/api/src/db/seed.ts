@@ -1,3 +1,5 @@
+import { copyFile, mkdir, readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { addDays, type Day, type EmotionId, instant, type ProgramItem, type MoodLevel, today, weekdayOf, isDue, dayRange } from '@mindset/shared';
 import { hashPassword, seal } from '../lib/crypto.ts';
 import { buildReport, getTasks, openSlots } from '../lib/store.ts';
@@ -65,14 +67,14 @@ const JOURNAL: { ago: number; title: string; body: string; mood: number; shared:
   { ago: 23, title: 'خانه‌ی مادربزرگ', mood: 4, shared: false, body: 'بوی نان و حیاط خیس. یادم رفته بود چقدر آنجا آرامم.' },
 ];
 
-export async function seedDemo(db: Database): Promise<boolean> {
+export async function seedDemo(db: Database, mediaDir: string): Promise<boolean> {
   if (await db.one('select 1 from users limit 1')) return false;
   const hash = await hashPassword(DEMO_PASSWORD);
-  await db.tx((tx) => seed(tx, hash));
+  await db.tx((tx) => seed(tx, hash, mediaDir));
   return true;
 }
 
-async function seed(db: Db, hash: string) {
+async function seed(db: Db, hash: string, mediaDir: string) {
   const day = today();
   const createUser = async (role: string, phone: string, name: string) =>
     (await db.one<{ id: string }>('insert into users (role, phone, name, password_hash) values ($1, $2, $3, $4) returning id', [role, phone, name, hash]))!.id;
@@ -98,9 +100,13 @@ async function seed(db: Db, hash: string) {
     bio: 'با رویکرد شناختی-رفتاری و تمرین‌های کوتاه میان جلسه‌ها کار می‌کنم.',
   }, [[0, 15, 20], [2, 15, 20], [4, 9, 13]]);
 
+  await mkdir(mediaDir, { recursive: true });
+  const cues = JSON.parse(await readFile(resolve(import.meta.dirname, 'sample-audio/cues.json'), 'utf8')) as Record<string, [number, string][]>;
   for (const [i, p] of SAMPLE_PODCASTS.entries()) {
-    await db.q('insert into podcasts (therapist_id, title, summary, topic, transcript, published, created_at) values ($1, $2, $3, $4, $5, true, $6)',
-      [i % 2 ? second : third, p.title, p.summary, p.topic, p.transcript, instant(addDays(day, -3 - i * 7), 600)]);
+    const episode = await db.one<{ id: string }>(`insert into podcasts (therapist_id, title, summary, topic, transcript, audio_type, seconds, cues, published, created_at)
+      values ($1, $2, $3, $4, $5, 'audio/mpeg', $6, $7, true, $8) returning id`,
+      [i % 2 ? second : third, p.title, p.summary, p.topic, p.transcript, p.seconds, JSON.stringify(cues[p.audio]), instant(addDays(day, -3 - i * 7), 600)]);
+    await copyFile(resolve(import.meta.dirname, 'sample-audio', `${p.audio}.mp3`), resolve(mediaDir, `${episode!.id}.audio`));
   }
 
   const programIds: string[] = [];

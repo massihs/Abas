@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { api } from '../lib/api.ts';
 import { useAct, useApi, useTitle } from '../lib/hooks.tsx';
 import { describeSchedule, type GoalDraft, GoalForm, type TaskDraft, TaskForm } from '../shared/task-form.tsx';
+import { Hero } from '../ui/hero.tsx';
 import { Confirm, cx, Empty, Load, Modal } from '../ui/kit.tsx';
 import { GoalRow } from './today.tsx';
 
@@ -14,7 +15,7 @@ export function TaskRow({ task, day, onRemove }: { task: TodayTask; day: Day; on
   const path = day === today() ? itemPath(task.kind, task.refId) : null;
   return (
     <div className={cx('task', done && 'done')}>
-      <button className="tick" role="checkbox" aria-checked={done} aria-label={task.title} disabled={act.isPending || day > today()} onClick={() => act.mutate(!done)}><Check size={17} strokeWidth={3} /></button>
+      <button className="tick" role="checkbox" aria-checked={done} aria-label={task.title} disabled={act.isPending || day > today()} onClick={() => act.mutate(!done)}><Check size={18} strokeWidth={3.4} /></button>
       <div className="grow"><span className="title">{task.title}</span><div className="small faint">{task.note || (task.byTherapist ? 'از درمانگر شما' : 'کار شخصی')}</div></div>
       {path && !done && <Link className="btn sm" to={path}>شروع<ChevronLeft size={16} /></Link>}
       {onRemove && !task.byTherapist && <button className="icon-btn" aria-label={`حذف ${task.title}`} onClick={onRemove}><Trash2 size={17} /></button>}
@@ -38,7 +39,7 @@ export function Tasks() {
   const archive = useAct((id: string) => api.patch(`/patient/goals/${id}`, { archived: true }), { done: 'هدف بایگانی شد.' });
   return (
     <div className="page">
-      <div className="page-head"><div><h1>برنامه</h1><p>تمرین‌هایی که درمانگر داده، در کنار کارهایی که خودتان انتخاب کرده‌اید.</p></div><button className="btn primary" onClick={() => setForm('task')}><Plus size={18} />کار تازه</button></div>
+      <Hero view={{ hour: 'dawn', fx: ['path', 'clouds', 'birds'], seed: 13 }} title="برنامه" text="تمرین‌هایی که درمانگر داده، در کنار کارهایی که خودتان انتخاب کرده‌اید."><button className="btn gold" onClick={() => setForm('task')}><Plus size={18} />کار تازه</button></Hero>
       <div className="cols">
         <section className="card">
           <Load q={q}>{(tasks) => {
@@ -46,7 +47,7 @@ export function Tasks() {
             const list = on(day);
             return (
               <>
-                <div className="month-grid" style={{ marginBottom: 14 }} role="group" aria-label="روز">{dayRange(from, today()).map((d) => { const l = on(d); const all = l.length > 0 && l.every((t) => t.done); return <button key={d} className={cx('day tap', d === day && 'sel')} style={{ maxHeight: 74, aspectRatio: '1/1.25' }} aria-pressed={d === day} aria-label={`${WEEKDAYS[weekdayOf(d)]} ${fmtDayMonth(d)}`} onClick={() => setDay(d)}><small>{WEEKDAYS_SHORT[weekdayOf(d)]}</small><b>{fa(toJalali(d).d)}</b><small aria-hidden="true">{l.length === 0 ? '–' : all ? '✓' : `${fa(l.filter((t) => t.done).length)}/${fa(l.length)}`}</small></button>; })}</div>
+                <div className="days-row" style={{ marginBottom: 20 }} role="group" aria-label="روز">{dayRange(from, today()).map((d) => { const l = on(d); const all = l.length > 0 && l.every((t) => t.done); return <button key={d} className={cx('day tap', d === day && 'sel')} aria-pressed={d === day} aria-label={`${WEEKDAYS[weekdayOf(d)]} ${fmtDayMonth(d)}`} onClick={() => setDay(d)}><small>{WEEKDAYS_SHORT[weekdayOf(d)]}</small><b>{fa(toJalali(d).d)}</b><small aria-hidden="true">{l.length === 0 ? '–' : all ? '✓' : `${fa(l.filter((t) => t.done).length)}/${fa(l.length)}`}</small></button>; })}</div>
                 <h2>{fmtRelativeDay(day)}</h2>
                 {list.length ? list.map((t) => <TaskRow key={t.id} task={t} day={day} onRemove={() => setRemoving(t)} />) : <Empty title="کاری برای این روز نیست" />}
               </>

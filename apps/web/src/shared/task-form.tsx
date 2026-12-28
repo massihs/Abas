@@ -28,7 +28,7 @@ export function TaskForm({ onSubmit, busy, action, initialKind }: { onSubmit: (t
       <ItemPicker kind={t.kind} refId={t.refId} onPick={(kind, refId, title) => set({ kind, refId, title })} />
       <Field label="عنوان"><input className="input" required maxLength={120} value={t.title} onChange={(e) => set({ title: e.target.value })} placeholder="مثلاً پیاده‌روی کوتاه" /></Field>
       <Field label="توضیح (اختیاری)"><input className="input" maxLength={500} value={t.note} onChange={(e) => set({ note: e.target.value })} /></Field>
-      <div className="stack sm"><b style={{ fontWeight: 560, fontSize: 14 }}>تکرار</b><div><Segmented label="تکرار" value={t.frequency} onChange={(frequency) => set({ frequency })} items={FREQUENCIES} /></div>{t.frequency === 'weekly' && <WeekdayPicker value={t.weekdays} onChange={(weekdays) => set({ weekdays })} />}</div>
+      <div className="stack sm"><b style={{ fontWeight: 600, fontSize: 14 }}>تکرار</b><div><Segmented label="تکرار" value={t.frequency} onChange={(frequency) => set({ frequency })} items={FREQUENCIES} /></div>{t.frequency === 'weekly' && <WeekdayPicker value={t.weekdays} onChange={(weekdays) => set({ weekdays })} />}</div>
       <div className="two"><DateInput label="شروع" value={t.startDay} min={today()} onChange={(startDay) => set({ startDay, endDay: t.endDay && t.endDay < startDay ? null : t.endDay })} />{t.frequency !== 'once' && <DateInput label="پایان (اختیاری)" placeholder="بدون پایان" value={t.endDay} min={t.startDay} onChange={(endDay) => set({ endDay })} />}</div>
       <button className="btn primary" disabled={busy || !t.title.trim() || (t.frequency === 'weekly' && !t.weekdays.length)}>{action}</button>
     </form>

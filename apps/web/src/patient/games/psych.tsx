@@ -17,10 +17,10 @@ function Quiz({ questions, onEnd, praise }: { questions: Question[]; onEnd: (r: 
     setAt(at + 1); setPicked(null);
   };
   return (
-    <div className="card stack lg" style={{ maxWidth: 680, width: '100%', marginInline: 'auto' }}>
+    <div className="stack lg" style={{ maxWidth: 680, width: '100%', marginInline: 'auto' }}>
       <div className="hud"><span><b>{fa(at + 1)}</b> از {fa(questions.length)}</span><span>درست: <b>{fa(right)}</b></span></div>
       {q.ask}
-      <div className="stack sm">{q.options.map((o) => <button key={o} className="pick" disabled={picked !== null} style={{ opacity: 1, ...(picked && o === q.answer ? { borderColor: 'var(--primary)', background: 'var(--primary-soft)' } : picked === o ? { borderColor: 'var(--rose)', background: 'var(--rose-soft)' } : {}) }} onClick={() => { setPicked(o); if (o === q.answer) setRight(right + 1); }}><span className="grow">{o}</span>{picked && o === q.answer && <span className="small">پاسخ</span>}</button>)}</div>
+      <div className="stack sm">{q.options.map((o) => <button key={o} className={cx('pick', picked && o === q.answer ? 'right' : picked === o && 'wrong')} disabled={picked !== null} style={{ opacity: 1 }} onClick={() => { setPicked(o); if (o === q.answer) setRight(right + 1); }}><span className="grow">{o}</span>{picked && o === q.answer && <span className="small">پاسخ</span>}</button>)}</div>
       {picked && <div className="stack" role="status"><p className="notice"><Lightbulb size={18} /><span>{q.why}</span></p><div><button className="btn primary" autoFocus onClick={next}>{at + 1 === questions.length ? 'پایان' : 'بعدی'}</button></div></div>}
     </div>
   );
@@ -61,7 +61,7 @@ const LOOKS: Record<Look, { name: string; why: string; brow: [string, string]; e
 })();
 const SKINS = ['#f3cfae', '#e2b48d', '#c98f66', '#f7dcc4'];
 const HAIRS = ['#2e2320', '#5a3a28', '#70767c', '#8a5a34'];
-function Face({ look, tone, size = 190 }: { look: Look; tone: number; size?: number | string }) {
+export function Face({ look, tone, size = 190 }: { look: Look; tone: number; size?: number | string }) {
   const f = LOOKS[look];
   return (
     <svg viewBox="0 0 100 100" style={{ width: size, height: size }} role="img" aria-label="یک چهره">
@@ -130,7 +130,7 @@ export const Pause: Board = ({ onEnd }) => {
   };
   return (
     <div className="stack"><div className="hud"><span>نشانه <b>{fa(Math.min(PAUSE_TRIALS, Math.max(1, at + 1)))}</b> از {fa(PAUSE_TRIALS)}</span></div>
-      <button className="card" style={{ display: 'grid', placeItems: 'center', height: 330, width: '100%', maxWidth: 520, marginInline: 'auto', touchAction: 'manipulation' }} onPointerDown={hit} onKeyDown={(e) => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); hit(); } }} autoFocus aria-label={shown ? (trials[at] ? 'آتش، صبر کنید' : 'برگ، لمس کنید') : 'منتظر نشانه'}>
+      <button className="card" style={{ display: 'grid', placeItems: 'center', height: 350, borderRadius: 40, width: '100%', maxWidth: 520, marginInline: 'auto', touchAction: 'manipulation' }} onPointerDown={hit} onKeyDown={(e) => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); hit(); } }} autoFocus aria-label={shown ? (trials[at] ? 'آتش، صبر کنید' : 'برگ، لمس کنید') : 'منتظر نشانه'}>
         {shown ? (trials[at] ? <Flame size={150} color="#d4572f" fill="#f3b848" strokeWidth={1.4} /> : <Leaf size={150} color="#23703f" fill="#7cc08f" strokeWidth={1.4} />) : <span className="muted">{note || '+'}</span>}
       </button></div>
   );

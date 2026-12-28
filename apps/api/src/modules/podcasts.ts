@@ -31,7 +31,7 @@ const SELECT = `select p.*, u.name as therapist_name, coalesce(g.seconds, 0) as 
 /** Everyone signed in can hear published episodes; drafts are for their author and the lead. */
 const VISIBLE = '(p.published or p.therapist_id = $1 or $2)';
 const toPodcast = (r: any, user: AuthUser, withText: boolean): Podcast => ({
-  id: r.id, title: r.title, summary: r.summary, topic: r.topic, transcript: withText ? r.transcript : '', hasAudio: r.audio_type !== null, seconds: r.seconds, published: r.published,
+  id: r.id, title: r.title, summary: r.summary, topic: r.topic, transcript: withText ? r.transcript : '', cues: withText ? r.cues : null, hasAudio: r.audio_type !== null, seconds: r.seconds, published: r.published,
   therapistName: r.therapist_name, mine: user.role === 'therapist' && (user.isLead || r.therapist_id === user.id), createdAt: r.created_at, position: r.position, done: r.done,
 });
 
@@ -96,7 +96,7 @@ export async function podcastRoutes(app: FastifyInstance) {
       const e = parse(zEpisode, req.body);
       const row = await own(db, req.user, idParam(req));
       requireContent(e.published, e.transcript, row.audio_type);
-      await db.q('update podcasts set title = $2, summary = $3, topic = $4, transcript = $5, published = $6 where id = $1', [row.id, e.title, e.summary, e.topic, e.transcript, e.published]);
+      await db.q('update podcasts set title = $2, summary = $3, topic = $4, transcript = $5, published = $6, cues = case when transcript = $5 then cues end where id = $1', [row.id, e.title, e.summary, e.topic, e.transcript, e.published]);
       return { id: row.id };
     });
     scope.delete('/:id', async (req) => {
@@ -126,7 +126,7 @@ export async function podcastRoutes(app: FastifyInstance) {
         const type = await sniff(temp);
         if (!type) throw invalid('این فایل صوتی پشتیبانی نمی‌شود. قالب‌های رایج مانند ام‌پی‌تری را امتحان کنید.');
         await rename(temp, fileOf(row.id));
-        await db.q('update podcasts set audio_type = $2, seconds = $3 where id = $1', [row.id, type, seconds]);
+        await db.q('update podcasts set audio_type = $2, seconds = $3, cues = null where id = $1', [row.id, type, seconds]);
       } finally {
         await rm(temp, { force: true });
       }

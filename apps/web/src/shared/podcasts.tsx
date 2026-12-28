@@ -1,13 +1,13 @@
 import { fa, fmtDate, dayOf, fmtDuration, type Podcast, PODCAST_TOPICS, type PodcastTopic } from '@mindset/shared';
-import { ArrowRight, Check, FileText, Headphones, Pause, Pencil, Play, Plus, RotateCcw, RotateCw, Trash2 } from 'lucide-react';
+import { Check, FileText, Headphones, Pause, Pencil, Play, Plus, RotateCcw, RotateCw, Trash2 } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../lib/api.ts';
 import { useAct, useApi, useTitle, useUser } from '../lib/hooks.tsx';
+import { PodcastCover, topicView } from '../ui/covers.tsx';
+import { Hero } from '../ui/hero.tsx';
 import { Confirm, cx, Empty, Field, Load, Modal, Name, Switch } from '../ui/kit.tsx';
 
-const TINTS: Record<PodcastTopic, number> = { anxiety: 170, sleep: 232, relationships: 345, growth: 42, mind: 275 };
-const cover = (t: PodcastTopic) => `radial-gradient(circle at 78% 18%, hsl(${TINTS[t]} 65% 74%) 0 17%, transparent 17.5%), radial-gradient(circle at 78% 18%, hsl(${TINTS[t]} 50% 52%) 0 36%, transparent 36.5%), radial-gradient(circle at 78% 18%, hsl(${TINTS[t]} 44% 42%) 0 60%, hsl(${TINTS[t]} 42% 31%) 60.5%)`;
 const minutes = (p: Podcast) => (p.hasAudio ? `${fa(Math.max(1, Math.round(p.seconds / 60)))} دقیقه` : 'نسخه‌ی متنی');
 
 export function Podcasts() {
@@ -20,15 +20,15 @@ export function Podcasts() {
   const remove = useAct((id: string) => api.del(`/podcasts/${id}`), { done: 'قسمت حذف شد.', onDone: () => setRemoving(null) });
   return (
     <div className="page">
-      <div className="page-head"><div><h1>پادکست</h1><p>{therapist ? 'قسمت‌هایی که منتشر می‌کنید برای همه‌ی مراجعان دیده می‌شود. پیش‌نویس‌ها فقط نزد شما می‌مانند.' : 'گفت‌وگوهای کوتاه درباره‌ی ذهن، احساس و رابطه‌ها.'}</p></div>{therapist && <button className="btn primary" onClick={() => setEditing('new')}><Plus size={18} />قسمت تازه</button>}</div>
-      <div className="chips"><button className={cx('chip', topic === 'all' && 'on')} aria-pressed={topic === 'all'} onClick={() => setTopic('all')}>همه</button>{(Object.keys(PODCAST_TOPICS) as PodcastTopic[]).map((t) => <button key={t} className={cx('chip', topic === t && 'on')} aria-pressed={topic === t} onClick={() => setTopic(t)}>{PODCAST_TOPICS[t]}</button>)}</div>
+      <Hero view={{ hour: 'spring', fx: ['blossom', 'kiosk', 'birds'], seed: 31 }} title="پادکست" text={therapist ? 'قسمت‌هایی که منتشر می‌کنید برای همه‌ی مراجعان دیده می‌شود. پیش‌نویس‌ها فقط نزد شما می‌مانند.' : 'گفت‌وگوهای کوتاه درباره‌ی ذهن، احساس و رابطه‌ها.'}>{therapist && <button className="btn gold" onClick={() => setEditing('new')}><Plus size={18} />قسمت تازه</button>}</Hero>
+      <div className="chips scroll"><button className={cx('chip', topic === 'all' && 'on')} aria-pressed={topic === 'all'} onClick={() => setTopic('all')}>همه</button>{(Object.keys(PODCAST_TOPICS) as PodcastTopic[]).map((t) => <button key={t} className={cx('chip', topic === t && 'on')} aria-pressed={topic === t} onClick={() => setTopic(t)}>{PODCAST_TOPICS[t]}</button>)}</div>
       <Load q={q}>{(all) => {
         const list = all.filter((p) => topic === 'all' || p.topic === topic);
         if (!list.length) return <Empty icon={<Headphones size={32} />} title="هنوز قسمتی در این بخش نیست" />;
-        return <div className="tiles">{list.map((p) => (
-          <article key={p.id} className="tile" style={{ padding: 0, overflow: 'hidden' }}>
-            <Link to={`/podcasts/${p.id}`} style={{ display: 'grid', gap: 4, paddingBottom: 14 }}><span style={{ height: 132, background: cover(p.topic) }} /><span style={{ padding: '10px 20px 0', display: 'grid', gap: 3 }}><h3>{p.title}</h3><span className="small muted">{p.summary}</span></span></Link>
-            <div className="meta" style={{ padding: '0 20px 14px' }}><span>{minutes(p)}{p.done ? '، شنیده‌شده' : p.position > 5 && p.seconds ? `، ${fmtDuration(Math.max(0, p.seconds - p.position))} مانده` : ''}</span>{p.mine ? <span className="row" style={{ gap: 0 }}>{!p.published && <span className="chip saffron">پیش‌نویس</span>}<button className="icon-btn" aria-label={`ویرایش ${p.title}`} onClick={() => setEditing(p.id)}><Pencil size={16} /></button><button className="icon-btn" aria-label={`حذف ${p.title}`} onClick={() => setRemoving(p)}><Trash2 size={16} /></button></span> : <span className="chip">{PODCAST_TOPICS[p.topic]}</span>}</div>
+        return <div className="tiles one" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 215px), 1fr))' }}>{list.map((p) => (
+          <article key={p.id} className="tile">
+            <Link to={`/podcasts/${p.id}`}><span className="pic" style={{ display: 'block', aspectRatio: '1' }}><PodcastCover topic={p.topic} /></span><h3>{p.title}</h3><p>{p.summary}</p></Link>
+            <div className="meta"><span>{minutes(p)}{p.done ? '، شنیده‌شده' : p.position > 5 && p.seconds ? `، ${fmtDuration(Math.max(0, p.seconds - p.position))} مانده` : ''}</span>{p.mine ? <span className="row" style={{ gap: 0 }}>{!p.published && <span className="chip saffron">پیش‌نویس</span>}<button className="icon-btn" aria-label={`ویرایش ${p.title}`} onClick={() => setEditing(p.id)}><Pencil size={16} /></button><button className="icon-btn" aria-label={`حذف ${p.title}`} onClick={() => setRemoving(p)}><Trash2 size={16} /></button></span> : <span>{PODCAST_TOPICS[p.topic]}</span>}</div>
           </article>
         ))}</div>;
       }}</Load>
@@ -44,10 +44,8 @@ export function PodcastPage({ onPlay }: { onPlay?: () => void }) {
   return (
     <div className="page"><Load q={q}>{(p) => (
       <>
-        <div><Link to="/podcasts" className="btn quiet sm" style={{ marginInlineStart: -14 }}><ArrowRight size={17} />پادکست</Link></div>
-        <header className="row wrap" style={{ gap: 24, alignItems: 'center' }}><span style={{ width: 168, height: 168, borderRadius: 28, background: cover(p.topic), flex: 'none' }} /><div className="grow" style={{ minWidth: 220 }}><span className="chip teal">{PODCAST_TOPICS[p.topic]}</span><h1>{p.title}</h1><p className="muted">{p.summary}</p><p className="small faint">با <Name>{p.therapistName}</Name>، {fmtDate(dayOf(p.createdAt))}</p></div></header>
-        {p.hasAudio ? <AudioPlayer p={p} onPlay={onPlay} /> : <p className="notice"><FileText size={18} />این قسمت فعلاً فقط به‌صورت متن منتشر شده است.</p>}
-        {p.transcript && <section className="card"><h2>متن قسمت</h2><p className="pre" style={{ maxWidth: '68ch', fontSize: 16.5, lineHeight: 2.15, marginTop: 8 }}>{p.transcript}</p></section>}
+        <Hero view={{ ...topicView(p.topic), fx: ['bare', 'nodisc', 'stars'] }} back={['/podcasts', 'پادکست']} title={p.title} text={p.summary} aside={<span className="episode"><PodcastCover topic={p.topic} /></span>}><p className="small">{PODCAST_TOPICS[p.topic]}، با <Name>{p.therapistName}</Name>، {fmtDate(dayOf(p.createdAt))}</p></Hero>
+        {p.hasAudio ? <AudioPlayer p={p} onPlay={onPlay} /> : <><p className="notice"><FileText size={18} />این قسمت فعلاً فقط به‌صورت متن منتشر شده است.</p>{p.transcript && <Transcript text={p.transcript} />}</>}
         {!p.hasAudio && !p.done && <MarkRead p={p} />}
       </>
     )}</Load></div>
@@ -58,6 +56,25 @@ function MarkRead({ p }: { p: Podcast }) {
   const patient = useUser().role === 'patient';
   const act = useAct(() => api.put(`/podcasts/${p.id}/progress`, { seconds: 0, done: true }), { done: 'ثبت شد.', onDone: () => void go('/podcasts') });
   return patient ? <div><button className="btn" disabled={act.isPending} onClick={() => act.mutate()}><Check size={18} />خواندم</button></div> : null;
+}
+
+const Transcript = ({ text }: { text: string }) => <section className="card"><header><h2>متن قسمت</h2></header><p className="pre" style={{ maxWidth: '66ch', fontSize: 17, lineHeight: 2.25 }}>{text}</p></section>;
+/** The sentence being spoken stands out; tapping any sentence moves the voice there. */
+function FollowText({ cues, text, at, playing, onSeek }: { cues: [number, string][]; text: string; at: number; playing: boolean; onSeek: (t: number) => void }) {
+  const now = cues.findLastIndex(([start]) => start <= at + 0.15);
+  // What is written but not spoken, such as the note that the voice is synthetic.
+  const note = text.slice(0, Math.max(0, text.indexOf(cues[0]![1]))).trim();
+  const box = useRef<HTMLDivElement>(null);
+  const touched = useRef(0); // when the listener last scrolled the text themselves
+  const hold = () => { touched.current = Date.now(); };
+  useEffect(() => {
+    const el = box.current!;
+    const line = el.children[now] as HTMLElement | undefined;
+    if (!playing || !line || Date.now() - touched.current < 6000) return;
+    // Only the text moves. The page, and the pause button on it, stay where they are.
+    el.scrollTo({ top: line.offsetTop - (el.clientHeight - line.offsetHeight) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [now, playing]);
+  return <section className="card"><h2>متن قسمت</h2>{note && <p className="small" style={{ fontWeight: 600 }}>{note}</p>}<p className="small muted" style={{ marginBottom: 12 }}>برای شنیدن از هر جمله، آن را لمس کنید.</p><div className="said-text" ref={box} onWheel={hold} onTouchMove={hold}>{cues.map(([start, said], i) => <button key={start} aria-current={i === now} className={i < now ? 'past' : undefined} onClick={() => onSeek(start)}>{said}</button>)}</div></section>;
 }
 
 function AudioPlayer({ p, onPlay }: { p: Podcast; onPlay?: () => void }) {
@@ -86,19 +103,22 @@ function AudioPlayer({ p, onPlay }: { p: Podcast; onPlay?: () => void }) {
   const seek = (t: number) => { const el = audio.current!; el.currentTime = Math.min(length || t, Math.max(0, t)); setAt(el.currentTime); };
   const toggle = () => { const el = audio.current!; if (el.paused) { onPlay?.(); void el.play().catch(() => setFailed(true)); } else el.pause(); };
   return (
-    <section className="card stack" aria-label="پخش‌کننده‌ی پادکست">
+    <>
+    <section className="listen stack" aria-label="پخش‌کننده‌ی پادکست">
       <audio ref={audio} src={`/api/v1/podcasts/${p.id}/audio`} preload="metadata" onLoadedMetadata={(e) => { if (Number.isFinite(e.currentTarget.duration)) setLength(e.currentTarget.duration); if (at > 0) e.currentTarget.currentTime = at; }} onError={() => setFailed(true)}
         onTimeUpdate={(e) => { setAt(e.currentTarget.currentTime); if (e.currentTarget.currentTime - saved.current > 15) save(); }} onPlay={() => setPlaying(true)} onPause={() => { setPlaying(false); save(); }} onEnded={() => save(true)} />
       <input type="range" aria-label="جای پخش" min={0} max={Math.max(1, Math.floor(length))} value={Math.floor(at)} aria-valuetext={fmtDuration(at)} onChange={(e) => seek(Number(e.target.value))} />
       <div className="row between small muted"><span>{fmtDuration(at)}</span><span>{fmtDuration(length)}</span></div>
       <div className="row" style={{ justifyContent: 'center', gap: 16 }}>
         <button className="icon-btn" aria-label="۱۵ ثانیه عقب" onClick={() => seek(at - 15)}><RotateCw size={22} /></button>
-        <button className="btn primary" style={{ width: 64, height: 64, padding: 0 }} aria-label={playing ? 'توقف' : 'پخش'} onClick={toggle}>{playing ? <Pause size={26} /> : <Play size={26} />}</button>
+        <button className="btn primary" style={{ width: 76, height: 76, padding: 0 }} aria-label={playing ? 'توقف' : 'پخش'} onClick={toggle}>{playing ? <Pause size={26} /> : <Play size={26} />}</button>
         <button className="icon-btn" aria-label="۱۵ ثانیه جلو" onClick={() => seek(at + 15)}><RotateCcw size={22} /></button>
         <button className="chip" aria-label={`سرعت پخش ${fa(rate)}`} onClick={() => { const next = { 1: 1.25, 1.25: 1.5, 1.5: 0.75 }[rate] ?? 1; setRate(next); audio.current!.playbackRate = next; }}>{fa(rate)}×</button>
       </div>
-      {failed && <p className="small" style={{ color: 'var(--rose)' }}>فایل صوتی باز نشد. صفحه را دوباره باز کنید.</p>}
+      {failed && <p className="small" style={{ color: '#ffb1bf' }}>فایل صوتی باز نشد. صفحه را دوباره باز کنید.</p>}
     </section>
+    {p.cues ? <FollowText cues={p.cues} text={p.transcript} at={at} playing={playing} onSeek={(t) => { seek(t); if (!playing) toggle(); }} /> : p.transcript && <Transcript text={p.transcript} />}
+    </>
   );
 }
 

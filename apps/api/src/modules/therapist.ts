@@ -1,5 +1,5 @@
 import {
-  addDays, adherence, type AttentionReason, type ClinicalNote, findItem, fmtDate, ITEM_KINDS, type PatientRow, type Program, type ProgramItem, today,
+  addDays, adherence, type AttentionReason, type ClinicalNote, dayRange, findItem, fmtDate, ITEM_KINDS, type PatientRow, type Program, type ProgramItem, today,
 } from '@mindset/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -41,7 +41,7 @@ async function patientRows(db: Db, therapistId: string): Promise<PatientRow[]> {
     if (due >= 5 && done / due < 0.35) attention.push('low_adherence');
     return {
       id: r.id, name: r.name, phone: r.phone, focus: r.focus, since: r.since, lastMood: last ? { day: last.day, mood: last.mood } : null,
-      moodTrend: moods.map((m) => m.mood), adherence: due ? done / due : null, nextAppointment: r.next_at?.toISOString() ?? null, attention,
+      moodTrend: dayRange(addDays(day, -13), day).map((d) => moods.find((m) => m.day === d)?.mood ?? null), adherence: due ? done / due : null, nextAppointment: r.next_at?.toISOString() ?? null, attention,
     };
   }));
 }

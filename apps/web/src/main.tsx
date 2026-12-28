@@ -1,5 +1,5 @@
-import '@fontsource-variable/vazirmatn';
-import '@fontsource-variable/markazi-text';
+import '@fontsource-variable/estedad';
+import '@fontsource-variable/noto-nastaliq-urdu';
 import './styles/base.css';
 import './styles/app.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

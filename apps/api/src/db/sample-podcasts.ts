@@ -1,9 +1,9 @@
 import type { PodcastTopic } from '@mindset/shared';
 
-/** Demo scripts, published as text. Therapists add recordings from the podcast page. */
-export const SAMPLE_PODCASTS: { title: string; summary: string; topic: PodcastTopic; transcript: string }[] = [
-  { title: 'وقتی دلشوره در می‌زند', topic: 'anxiety', summary: 'اضطراب چه می‌خواهد بگوید و چطور می‌شود کنارش نشست.',
-    transcript: `متن نمونه برای نسخه‌ی نمایشی.
+/** Demo episodes. The recordings in sample-audio are synthetic voices, and each transcript says so. */
+export const SAMPLE_PODCASTS: { title: string; summary: string; topic: PodcastTopic; transcript: string; audio: string; seconds: number }[] = [
+  { title: 'وقتی دلشوره در می‌زند', topic: 'anxiety', audio: 'anxiety', seconds: 62, summary: 'اضطراب چه می‌خواهد بگوید و چطور می‌شود کنارش نشست.',
+    transcript: `قسمت نمونه برای نسخه‌ی نمایشی، با صدای ساخته‌شده به کمک هوش مصنوعی.
 
 سلام. امروز می‌خواهیم درباره‌ی مهمانی ناخوانده حرف بزنیم: دلشوره.
 
@@ -14,8 +14,8 @@ export const SAMPLE_PODCASTS: { title: string; summary: string; topic: PodcastTo
 راه سوم این است: متوجهش شوید، نامش را بگویید و بگذارید باشد. مثلاً: «دلشوره آمده. در سینه‌ام حسش می‌کنم.» بعد یک بازدم بلند، و یک سؤال ساده: «همین حالا، در این اتاق، چه چیزی واقعاً در حال رخ دادن است؟»
 
 تمرین این هفته: هر بار که دلشوره آمد، پیش از هر کاری سه نفس با بازدم کشیده بکشید و فقط نامش را بگویید.` },
-  { title: 'خواب را دنبال نکنید', topic: 'sleep', summary: 'چرا تلاش برای خوابیدن خواب را فراری می‌دهد.',
-    transcript: `متن نمونه برای نسخه‌ی نمایشی.
+  { title: 'خواب را دنبال نکنید', topic: 'sleep', audio: 'sleep', seconds: 50, summary: 'چرا تلاش برای خوابیدن خواب را فراری می‌دهد.',
+    transcript: `قسمت نمونه برای نسخه‌ی نمایشی، با صدای ساخته‌شده به کمک هوش مصنوعی.
 
 خواب شبیه پرنده‌ای است که اگر دنبالش بدوید می‌پرد، و اگر آرام بنشینید خودش نزدیک می‌شود.
 
@@ -24,8 +24,8 @@ export const SAMPLE_PODCASTS: { title: string; summary: string; topic: PodcastTo
 سه پیشنهاد ساده: ساعت بیدار شدن را ثابت نگه دارید، حتی بعد از شب بد. ساعت را از دیدتان دور کنید. و اگر مدتی گذشت و خواب نیامد، از تخت بیرون بیایید، با نوری کم کاری آرام انجام دهید و وقتی پلک‌ها سنگین شد برگردید.
 
 یک شب بد، فاجعه نیست. اگر بی‌خوابی هفته‌ها ادامه دارد، در جلسه‌ی درمان درباره‌اش حرف بزنید.` },
-  { title: 'مرزها دیوار نیستند', topic: 'relationships', summary: 'چطور «نه» بگوییم و رابطه را نگه داریم.',
-    transcript: `متن نمونه برای نسخه‌ی نمایشی.
+  { title: 'مرزها دیوار نیستند', topic: 'relationships', audio: 'relationships', seconds: 46, summary: 'چطور «نه» بگوییم و رابطه را نگه داریم.',
+    transcript: `قسمت نمونه برای نسخه‌ی نمایشی، با صدای ساخته‌شده به کمک هوش مصنوعی.
 
 خیلی از ما یاد گرفته‌ایم که آدم خوب کسی است که همیشه «بله» می‌گوید. اما بله‌ای که از ترس باشد، دیر یا زود به دلخوری تبدیل می‌شود.
 
@@ -34,8 +34,8 @@ export const SAMPLE_PODCASTS: { title: string; summary: string; topic: PodcastTo
 یک «نه»ی محترمانه سه بخش دارد: دیدن طرف مقابل، گفتن موضع خود، و اگر خواستید، پیشنهادی دیگر. مثلاً: «می‌دانم کارت فوری است. امروز نمی‌توانم کمک کنم. فردا بعدازظهر نیم ساعت وقت دارم.»
 
 لازم نیست دلیل‌های طولانی بیاورید. احساس گناه بعد از اولین «نه»ها طبیعی است؛ معنایش این نیست که کار اشتباهی کرده‌اید.` },
-  { title: 'ذهن داستان‌ساز', topic: 'mind', summary: 'فکرها همیشه گزارش واقعیت نیستند.',
-    transcript: `متن نمونه برای نسخه‌ی نمایشی.
+  { title: 'ذهن داستان‌ساز', topic: 'mind', audio: 'mind', seconds: 43, summary: 'فکرها همیشه گزارش واقعیت نیستند.',
+    transcript: `قسمت نمونه برای نسخه‌ی نمایشی، با صدای ساخته‌شده به کمک هوش مصنوعی.
 
 دوستی پیام شما را دیده و جواب نداده است. ذهن در کمتر از یک ثانیه داستانی می‌سازد: «از من ناراحت است.»
 

@@ -23,14 +23,14 @@ export function Shell({ items, pro, children }: { items: NavItem[]; pro?: boolea
   const link = ({ to, label, icon: Icon }: NavItem) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx(isActive && 'active')}><Icon size={20} strokeWidth={1.8} />{label}</NavLink>;
   const foot = (
     <>
-      {!pro && <button className="nav-btn" style={{ color: 'var(--rose)' }} onClick={() => setSheet('help')}><LifeBuoy size={20} strokeWidth={1.8} />کمک فوری</button>}
+      {!pro && <button className="nav-btn sos" onClick={() => setSheet('help')}><LifeBuoy size={20} strokeWidth={1.8} />کمک فوری</button>}
       {link({ to: '/settings', label: 'تنظیمات', icon: Settings })}
       <button className="nav-btn" onClick={() => logout.mutate()}><LogOut size={20} strokeWidth={1.8} />خروج</button>
     </>
   );
   const bottom = items.slice(0, 4);
   return (
-    <div className={cx('shell', pro && 'pro')}>
+    <div className="shell">
       <aside className="side">
         <Link to="/" className="brand"><Mark />MINDSET</Link>
         <nav className="nav" aria-label="بخش‌ها">{items.map(link)}</nav>
@@ -46,7 +46,7 @@ export function Shell({ items, pro, children }: { items: NavItem[]; pro?: boolea
         </div>
         {children}
       </main>
-      <nav className="bottom" aria-label="ناوبری">{bottom.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx(isActive && 'active')}><Icon size={21} strokeWidth={1.8} />{label}</NavLink>)}<button onClick={() => setSheet('more')} className={cx(items.slice(4).some((i) => pathname.startsWith(i.to)) && 'active')}><Menu size={21} strokeWidth={1.8} />بیشتر</button></nav>
+      <nav className="bottom" aria-label="ناوبری">{bottom.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx(isActive && 'active')}><i><Icon size={21} strokeWidth={2} /></i>{label}</NavLink>)}<button onClick={() => setSheet('more')} className={cx(items.slice(4).some((i) => pathname.startsWith(i.to)) && 'active')}><i><Menu size={21} strokeWidth={2} /></i>بیشتر</button></nav>
       {sheet === 'help' && <CrisisHelp onClose={() => setSheet(null)} />}
       {sheet === 'bell' && <Notifications onClose={() => setSheet(null)} />}
       {sheet === 'more' && <Modal title="بخش‌ها" onClose={() => setSheet(null)}><div className="nav"><div className="row" style={{ padding: '4px 13px 12px' }}><Avatar name={me.name} /><b><Name>{me.name}</Name></b></div>{items.slice(4).map(link)}{foot}</div></Modal>}
@@ -70,7 +70,7 @@ function Notifications({ onClose }: { onClose: () => void }) {
               <button key={n.id} className="track" onClick={() => { if (!n.read) read.mutate(n.id); onClose(); if (n.link) void go(n.link); }}>
                 <span className="glyph"><Icon size={20} /></span>
                 <span className="grow"><b style={{ fontWeight: n.read ? 400 : 640 }}>{n.title}</b><span className="small muted" style={{ display: 'block' }}>{n.body}</span><span className="small faint">{fmtAgo(n.at)}</span></span>
-                {!n.read && <span role="img" aria-label="خوانده‌نشده" style={{ width: 9, height: 9, borderRadius: 9, background: 'var(--primary)' }} />}
+                {!n.read && <span role="img" aria-label="خوانده‌نشده" style={{ width: 9, height: 9, borderRadius: 9, background: '#c8324f' }} />}
               </button>
             );
           })}</div>
