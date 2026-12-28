@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile } from 'node:fs/promises';
+import { access, copyFile, mkdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { addDays, type Day, type EmotionId, instant, type ProgramItem, type MoodLevel, today, weekdayOf, isDue, dayRange } from '@mindset/shared';
 import { hashPassword, seal } from '../lib/crypto.ts';
@@ -68,10 +68,27 @@ const JOURNAL: { ago: number; title: string; body: string; mood: number; shared:
 ];
 
 export async function seedDemo(db: Database, mediaDir: string): Promise<boolean> {
-  if (await db.one('select 1 from users limit 1')) return false;
+  if (await db.one('select 1 from users limit 1')) {
+    await restoreRecordings(db, mediaDir);
+    return false;
+  }
   const hash = await hashPassword(DEMO_PASSWORD);
   await db.tx((tx) => seed(tx, hash, mediaDir));
   return true;
+}
+
+const recording = (name: string) => resolve(import.meta.dirname, 'sample-audio', `${name}.mp3`);
+
+/** Free hosts wipe the disk but not the database, so the sample recordings are put back when they are missing. */
+async function restoreRecordings(db: Db, mediaDir: string) {
+  await mkdir(mediaDir, { recursive: true });
+  for (const p of SAMPLE_PODCASTS) {
+    const rows = await db.q<{ id: string }>('select id from podcasts where title = $1 and seconds = $2 and cues is not null', [p.title, p.seconds]);
+    for (const { id } of rows) {
+      const file = resolve(mediaDir, `${id}.audio`);
+      if (!(await access(file).then(() => true, () => false))) await copyFile(recording(p.audio), file);
+    }
+  }
 }
 
 async function seed(db: Db, hash: string, mediaDir: string) {
@@ -106,7 +123,7 @@ async function seed(db: Db, hash: string, mediaDir: string) {
     const episode = await db.one<{ id: string }>(`insert into podcasts (therapist_id, title, summary, topic, transcript, audio_type, seconds, cues, published, created_at)
       values ($1, $2, $3, $4, $5, 'audio/mpeg', $6, $7, true, $8) returning id`,
       [i % 2 ? second : third, p.title, p.summary, p.topic, p.transcript, p.seconds, JSON.stringify(cues[p.audio]), instant(addDays(day, -3 - i * 7), 600)]);
-    await copyFile(resolve(import.meta.dirname, 'sample-audio', `${p.audio}.mp3`), resolve(mediaDir, `${episode!.id}.audio`));
+    await copyFile(recording(p.audio), resolve(mediaDir, `${episode!.id}.audio`));
   }
 
   const programIds: string[] = [];

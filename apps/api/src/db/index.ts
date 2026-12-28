@@ -63,7 +63,10 @@ export async function openDatabase(opts: { url?: string | null; dir?: string }):
   let db: Database;
   if (opts.url) {
     pg.types.setTypeParser(DATE_OID, asText);
-    db = server(new pg.Pool({ connectionString: opts.url, max: 20 }));
+    const pool = new pg.Pool({ connectionString: opts.url, max: 20 });
+    // Hosted databases close idle connections. The pool opens new ones; without a listener the process would exit.
+    pool.on('error', (err) => console.warn(`Database connection closed: ${err.message}`));
+    db = server(pool);
   } else {
     if (opts.dir) mkdirSync(opts.dir, { recursive: true });
     db = embedded(await PGlite.create({ dataDir: opts.dir, parsers: { [DATE_OID]: asText } }));

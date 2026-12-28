@@ -96,6 +96,10 @@ test('demo data seeds once and only into an empty database', async () => {
   const media = mkdtempSync(join(tmpdir(), 'mindset-seed-'));
   assert.equal(await seedDemo(fresh.db, media), true);
   assert.equal(readdirSync(media).length, 4, 'every sample episode has its recording');
+  const lost = readdirSync(media)[0]!;
+  rmSync(join(media, lost));
+  assert.equal(await seedDemo(fresh.db, media), false);
+  assert.ok(readdirSync(media).includes(lost), 'a wiped recording comes back');
   rmSync(media, { recursive: true });
   await fresh.close();
 });

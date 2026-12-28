@@ -1,0 +1,20 @@
+# Free public DEMO on Render, with a free PostgreSQL database hosted elsewhere (for example Neon).
+# Fictional people only: do not store real patients here.
+services:
+  - type: web
+    name: mindset-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL # asked for when the service is created
+        sync: false
+      - key: DATA_KEY # created once by Render, then kept
+        generateValue: true
+      - key: DEMO_MODE
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: PORT
+        value: "4000"

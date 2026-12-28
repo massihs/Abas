@@ -50,6 +50,15 @@ npm start
 
 Serve it over HTTPS, since session cookies are HTTPS-only. Behind a proxy, set `TRUST_PROXY=1` and allow 150 MB request bodies for podcast uploads. Back up the database, `DATA_DIR/media` and `DATA_KEY` (apart from the other two). All settings are in `.env.example`.
 
+## Free demo online
+
+For showing the app with fictional people, never for real patients.
+
+1. Create a free PostgreSQL project on neon.com and copy its connection string.
+2. On render.com choose New, Blueprint, this repository and branch. Paste the string as `DATABASE_URL`.
+
+`render.yaml` sets the rest. The free service sleeps when unused, so the first visit is slow. Uploaded podcasts are lost when it sleeps; the samples come back. Sample dates are fixed when the database is first filled: use a new, empty database to refresh them.
+
 ## Confidentiality
 
 - A therapist can open a patient's file only while that patient grants access. Patients can withdraw it in settings. Anyone else gets "not found". Access is logged.
